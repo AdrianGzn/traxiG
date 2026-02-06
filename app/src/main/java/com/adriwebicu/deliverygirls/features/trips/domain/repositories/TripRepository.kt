@@ -3,6 +3,10 @@ package com.adriwebicu.deliverygirls.features.trips.domain.repositories
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 
 interface TripRepository {
+    suspend fun getMyTrips(): List<Trip>
+    suspend fun createNewTrip(trip: Trip): Trip
     suspend fun getTrips(): List<Trip>
-    suspend fun createNewTrip(): Trip
+    suspend fun getTripByID(id: String): Trip
+    suspend fun putTrip(id: Trip): Trip
+    suspend fun deleteTrip(id: String): String
 }

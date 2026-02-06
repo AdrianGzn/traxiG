@@ -9,8 +9,8 @@ class GetTripsUseCase(
 
     suspend operator fun invoke(): Result<List<Trip>> {
         return try {
-            val trips = repository.getTrips()
-            val filteredTrips = trips.filter { it.name.isNotBlank() }
+            val trips = repository.getMyTrips()
+            val filteredTrips = trips.filter { it.dropoff_location.isNotBlank() }
 
             if (filteredTrips.isEmpty()) {
                 Result.failure(Exception("No se encontraron ejercicios válidos"))

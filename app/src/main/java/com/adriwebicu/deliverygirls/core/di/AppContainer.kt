@@ -12,7 +12,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 class AppContainer(context: Context) {
 
     private val retrofit: Retrofit = Retrofit.Builder()
-        .baseUrl("https://adri-web.icu.app/api/trips/my-trips")
+        .baseUrl("https://adri-web.icu.app/api")
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
