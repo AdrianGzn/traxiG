@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModel
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModelFactory
 
@@ -22,7 +23,7 @@ import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.Creat
 fun CreateTripScreen(
     factory: CreateTripViewModelFactory,
     onBack: () -> Unit,
-    onTripCreated: (com.adriwebicu.deliverygirls.features.trips.domain.models.Trip) -> Unit = {},
+    onTripCreated: (Trip) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val viewModel: CreateTripViewModel = viewModel(factory = factory)
@@ -33,19 +34,14 @@ fun CreateTripScreen(
         uiState = uiState,
         snackbarMessage = snackbarMessage,
         onBack = onBack,
-        onCreateTrip = { tripData ->
-            viewModel.createTrip(tripData)
-        },
-        onResetState = {
-            viewModel.resetState()
-        },
-        onDismissSnackbar = {
-            viewModel.dismissSnackbar()
-        },
+        onCreateTrip = { tripData -> viewModel.createTrip(tripData) },
+        onResetState = { viewModel.resetState() },
+        onDismissSnackbar = { viewModel.dismissSnackbar() },
         onTripCreated = onTripCreated,
         modifier = modifier
     )
 }
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

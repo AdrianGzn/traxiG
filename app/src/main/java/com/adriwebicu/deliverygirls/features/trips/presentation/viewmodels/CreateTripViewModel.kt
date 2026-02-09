@@ -26,7 +26,7 @@ class CreateTripViewModel(
             _uiState.value = CreateTripUiState.Loading
 
             val trip = Trip(
-                id = 0, // El backend asignará un ID
+                id = 0,
                 pickup_location = tripData.pickupLocation,
                 pickup_latitude = tripData.pickupLatitude,
                 pickup_longitude = tripData.pickupLongitude,
@@ -34,8 +34,8 @@ class CreateTripViewModel(
                 dropoff_latitude = tripData.dropoffLatitude,
                 dropoff_longitude = tripData.dropoffLongitude,
                 notes = tripData.notes,
-                passenger_id = 1, // Obtener del usuario actual (deberías usar una sesión real)
-                driver_id = 0, // Asignar cuando un conductor acepte
+                passenger_id = 1,
+                driver_id = 0,
                 vehicle_id = 0,
                 status = "pending",
                 fare = calculateFare(tripData.distance),
@@ -48,8 +48,7 @@ class CreateTripViewModel(
                 cancelled_at = ""
             )
 
-            // CORRECCIÓN: Pasar el objeto Trip al caso de uso
-            val result = createTripUseCase(trip)  // ¡Pasar 'trip' como parámetro!
+            val result = createTripUseCase(trip)
 
             _uiState.value = if (result.isSuccess) {
                 _snackbarMessage.value = "Viaje creado exitosamente"
@@ -89,7 +88,7 @@ class CreateTripViewModel(
 
     data class TripData(
         val pickupLocation: String = "",
-        val pickupLatitude: Int = 0,  // Deberías considerar usar Double para coordenadas
+        val pickupLatitude: Int = 0,
         val pickupLongitude: Int = 0,
         val dropoffLocation: String = "",
         val dropoffLatitude: Int = 0,

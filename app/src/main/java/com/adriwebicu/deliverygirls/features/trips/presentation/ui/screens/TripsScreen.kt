@@ -26,13 +26,12 @@ import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.Trips
 
 @Composable
 fun TripsScreen(
-    factory: TripsViewModelFactory,
+    viewModel: TripsViewModel,
     onAddTrip: () -> Unit = {},
     onEditTrip: (Trip) -> Unit = {},
     onViewTrip: (Trip) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val viewModel: TripsViewModel = viewModel(factory = factory)
     val uiState by viewModel.uiState.collectAsState()
     val selectedTripForDelete by viewModel.selectedTripForDelete.collectAsState()
 
@@ -42,24 +41,19 @@ fun TripsScreen(
         onAddTrip = onAddTrip,
         onEditTrip = onEditTrip,
         onViewTrip = onViewTrip,
-        onDeleteTrip = { trip ->
-            viewModel.selectTripForDelete(trip)
-        },
+        onDeleteTrip = viewModel::selectTripForDelete,
         onConfirmDelete = { trip ->
             viewModel.deleteTrip(trip.id.toString())
         },
-        onCancelDelete = {
-            viewModel.clearSelectedTrip()
-        },
+        onCancelDelete = viewModel::clearSelectedTrip,
         onRefresh = {
             viewModel.loadTrips(isRefreshing = true)
         },
-        onClearError = {
-            viewModel.clearError()
-        },
+        onClearError = viewModel::clearError,
         modifier = modifier
     )
 }
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

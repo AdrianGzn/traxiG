@@ -11,7 +11,6 @@ class TripsRepositoryImpl(
 ) : TripRepository {
 
     override suspend fun getMyTrips(): List<Trip> {
-        // Api devuelve TripsResponse, usamos toDomain()
         return api.getMyTrips().toDomain()
     }
 
@@ -20,14 +19,33 @@ class TripsRepositoryImpl(
     }
 
     override suspend fun getTripByID(id: String): Trip {
-        // Aquí deberías modificar la API para recibir un id
-        // Por ahora usamos el método existente (sin id)
-        return api.getTripsByID().toDomain()
+        return api.getTripByID(id).toDomain()
     }
 
-    override suspend fun createNewTrip(): Trip {
-        // Para crear un viaje, necesitamos recibir un DTO desde la pantalla
-        throw NotImplementedError("Crea el viaje desde la pantalla o UseCase")
+    override suspend fun createNewTrip(trip: Trip): Trip {
+        val dto = TripsDto(
+            pickup_location = trip.pickup_location,
+            pickup_latitude = trip.pickup_latitude,
+            pickup_longitude = trip.pickup_longitude,
+            dropoff_location = trip.dropoff_location,
+            dropoff_latitude = trip.dropoff_latitude,
+            dropoff_longitude = trip.dropoff_longitude,
+            notes = trip.notes,
+            id = trip.id,
+            passenger_id = trip.passenger_id,
+            driver_id = trip.driver_id,
+            vehicle_id = trip.vehicle_id,
+            status = trip.status,
+            fare = trip.fare,
+            distance_km = trip.distance_km,
+            duration_minutes = trip.duration_minutes,
+            requested_at = trip.requested_at,
+            accepted_at = trip.accepted_at,
+            started_at = trip.started_at,
+            completed_at = trip.completed_at,
+            cancelled_at = trip.cancelled_at
+        )
+        return api.createTrip(dto).toDomain()
     }
 
     override suspend fun putTrip(trip: Trip): Trip {
@@ -53,8 +71,7 @@ class TripsRepositoryImpl(
             completed_at = trip.completed_at,
             cancelled_at = trip.cancelled_at
         )
-        // Aquí la API necesita un id en la ruta
-        return api.putTrip(/* Falta id */).toDomain()
+        return api.updateTrip(trip.id.toString(), dto).toDomain()
     }
 
     override suspend fun deleteTrip(id: String): String {

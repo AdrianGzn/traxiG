@@ -7,6 +7,6 @@ interface TripRepository {
     suspend fun createNewTrip(trip: Trip): Trip
     suspend fun getTrips(): List<Trip>
     suspend fun getTripByID(id: String): Trip
-    suspend fun putTrip(id: Trip): Trip
+    suspend fun putTrip(trip: Trip): Trip
     suspend fun deleteTrip(id: String): String
 }

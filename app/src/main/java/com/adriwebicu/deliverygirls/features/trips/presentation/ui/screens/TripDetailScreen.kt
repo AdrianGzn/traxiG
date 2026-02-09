@@ -58,10 +58,9 @@ fun TripDetailScreen(
             viewModel.showDeleteConfirmation()
         },
         onConfirmDelete = {
-            val deleted = viewModel.confirmDelete()
-            if (deleted) {
+            viewModel.confirmDelete(onDeleted = {
                 onTripDeleted()
-            }
+            })
         },
         onCancelDelete = {
             viewModel.cancelDelete()

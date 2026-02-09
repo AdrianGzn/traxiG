@@ -80,21 +80,21 @@ class TripDetailViewModel(
         _showDeleteDialog.value = true
     }
 
-    fun confirmDelete(): Boolean {
-        return currentTrip?.let { trip ->
+    fun confirmDelete(onDeleted: () -> Unit) {
+        currentTrip?.let { trip ->
             viewModelScope.launch {
                 val result = deleteTripUseCase(trip.id.toString())
                 if (result.isSuccess) {
                     _snackbarMessage.value = "Viaje eliminado correctamente"
-                    // Navegar a la lista de viajes
+                    onDeleted()
                 } else {
                     _snackbarMessage.value = "Error al eliminar el viaje"
                 }
                 _showDeleteDialog.value = false
             }
-            true
-        } ?: false
+        }
     }
+
 
     fun cancelDelete() {
         _showDeleteDialog.value = false

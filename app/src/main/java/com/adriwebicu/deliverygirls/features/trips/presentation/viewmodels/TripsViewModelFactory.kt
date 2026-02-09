@@ -7,9 +7,6 @@ import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUs
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripsUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripUseCase
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModel
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModel
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModel
 
 class TripsViewModelFactory(
     private val getTripsUseCase: GetTripsUseCase,
