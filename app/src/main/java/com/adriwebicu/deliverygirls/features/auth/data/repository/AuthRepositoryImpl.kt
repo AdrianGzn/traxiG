@@ -7,6 +7,6 @@ import com.adriwebicu.deliverygirls.features.auth.domain.repository.AuthReposito
 
 class AuthRepositoryImpl(private val api: AuthApi) : AuthRepository {
     override suspend fun login(email: String, password: String): LoginResponse {
-        return api.login(LoginRequest(email, password))
+        return api.login(email, password)
     }
 }

@@ -10,6 +10,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.NavType
 import com.adriwebicu.deliverygirls.features.auth.presentation.ui.screens.LoginScreen
 import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginViewModel
+import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginViewModelFactory
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.CreateTripScreen
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripDetailScreen
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripsScreen
@@ -17,6 +18,7 @@ import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.*
 
 @Composable
 fun AppNavigation(
+    loginViewModelFactory: LoginViewModelFactory, // 1. AGREGAR ESTO
     tripsViewModelFactory: TripsViewModelFactory,
     tripDetailViewModelFactory: TripDetailViewModelFactory,
     createTripViewModelFactory: CreateTripViewModelFactory,
@@ -68,7 +70,9 @@ fun AppNavigation(
 
         // LOGIN
         composable(Screen.Login.route) {
-            val loginViewModel: LoginViewModel = viewModel()
+            // 2. USAR EL FACTORY AQUÍ
+            val loginViewModel: LoginViewModel = viewModel(factory = loginViewModelFactory)
+
             LoginScreen(viewModel = loginViewModel, navController)
         }
     }

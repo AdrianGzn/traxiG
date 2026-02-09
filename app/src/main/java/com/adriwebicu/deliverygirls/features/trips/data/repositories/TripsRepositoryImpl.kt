@@ -11,11 +11,13 @@ class TripsRepositoryImpl(
 ) : TripRepository {
 
     override suspend fun getMyTrips(): List<Trip> {
-        return api.getMyTrips().toDomain()
+        val response = api.getMyTrips()
+        return response.map { it.toDomain() }
     }
 
     override suspend fun getTrips(): List<Trip> {
-        return api.getTripsAvailables().toDomain()
+        val response = api.getTripsAvailables()
+        return response.map { it.toDomain() }
     }
 
     override suspend fun getTripByID(id: String): Trip {

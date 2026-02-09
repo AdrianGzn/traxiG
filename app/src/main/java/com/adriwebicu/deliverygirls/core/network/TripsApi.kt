@@ -12,10 +12,10 @@ import retrofit2.http.Path
 interface TripsApi {
 
     @GET("trips/my-trips")
-    suspend fun getMyTrips(): TripsResponse
+    suspend fun getMyTrips(): List<TripsDto>
 
     @GET("trips/available")
-    suspend fun getTripsAvailables(): TripsResponse
+    suspend fun getTripsAvailables(): List<TripsDto>
 
     @GET("trips/{id}")
     suspend fun getTripByID(@Path("id") id: String): TripsDto

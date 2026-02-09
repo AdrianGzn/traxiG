@@ -6,14 +6,13 @@ import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepos
 class GetTripsUseCase(
     private val repository: TripRepository
 ) {
-
     suspend operator fun invoke(): Result<List<Trip>> {
         return try {
             val trips = repository.getMyTrips()
             val filteredTrips = trips.filter { it.dropoff_location.isNotBlank() }
 
             if (filteredTrips.isEmpty()) {
-                Result.failure(Exception("No se encontraron ejercicios válidos"))
+                Result.success(emptyList())
             } else {
                 Result.success(filteredTrips)
             }
@@ -21,5 +20,4 @@ class GetTripsUseCase(
             Result.failure(e)
         }
     }
-
 }

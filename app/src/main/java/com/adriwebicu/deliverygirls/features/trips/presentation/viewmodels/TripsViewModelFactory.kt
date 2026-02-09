@@ -2,6 +2,8 @@ package com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.adriwebicu.deliverygirls.features.auth.domain.usecase.LoginUseCase
+import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginViewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.CreateTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase

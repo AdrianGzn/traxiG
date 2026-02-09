@@ -10,6 +10,10 @@ import androidx.navigation.NavHostController
 import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginViewModel
 import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginUIState
 import com.adriwebicu.deliverygirls.ui.lazy.Screen
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
+
 
 @Composable
 fun LoginScreen(viewModel: LoginViewModel, navController: NavHostController) {
@@ -21,9 +25,19 @@ fun LoginScreen(viewModel: LoginViewModel, navController: NavHostController) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        TextField(value = email, onValueChange = { email = it }, label = { Text("Email") })
+        TextField(
+            value = email,
+            onValueChange = { email = it },
+            label = { Text("Email") }
+        )
         Spacer(modifier = Modifier.height(8.dp))
-        TextField(value = password, onValueChange = { password = it }, label = { Text("Password") })
+        TextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text("Password") },
+            visualTransformation = PasswordVisualTransformation(), // 🔒 oculta caracteres
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+        )
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = { viewModel.login(email, password) }) {
             Text("Login")
