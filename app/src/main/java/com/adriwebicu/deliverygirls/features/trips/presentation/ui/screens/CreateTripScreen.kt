@@ -116,13 +116,13 @@ fun CreateTripScreenContent(
                     onClick = {
                         val tripData = CreateTripViewModel.TripData(
                             pickupLocation = pickupLocation,
-                            pickupLatitude = pickupLatitude.toDoubleOrNull()?.toInt() ?: 0,
-                            pickupLongitude = pickupLongitude.toDoubleOrNull()?.toInt() ?: 0,
+                            pickupLatitude = pickupLatitude.toDoubleOrNull() ?: 0.0,
+                            pickupLongitude = pickupLongitude.toDoubleOrNull() ?: 0.0,
                             dropoffLocation = dropoffLocation,
-                            dropoffLatitude = dropoffLatitude.toDoubleOrNull()?.toInt() ?: 0,
-                            dropoffLongitude = dropoffLongitude.toDoubleOrNull()?.toInt() ?: 0,
+                            dropoffLatitude = dropoffLatitude.toDoubleOrNull() ?: 0.0,
+                            dropoffLongitude = dropoffLongitude.toDoubleOrNull() ?: 0.0,
                             notes = notes,
-                            distance = distance.toIntOrNull() ?: 0,
+                            distance = distance.toDoubleOrNull() ?: 0.0,
                             duration = duration.toIntOrNull() ?: 0
                         )
                         onCreateTrip(tripData)

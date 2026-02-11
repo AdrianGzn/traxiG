@@ -1,24 +1,24 @@
 package com.adriwebicu.deliverygirls.features.trips.domain.models
 
-data class Trip (
-    val pickup_location: String,
-    val pickup_latitude: Int,
-    val pickup_longitude: Int,
-    val dropoff_location: String,
-    val dropoff_latitude: Int,
-    val dropoff_longitude: Int,
-    val notes: String,
+data class Trip(
     val id: Int,
+    val pickup_location: String,
+    val pickup_latitude: Double,
+    val pickup_longitude: Double,
+    val dropoff_location: String,
+    val dropoff_latitude: Double,
+    val dropoff_longitude: Double,
+    val notes: String?,
     val passenger_id: Int,
-    val driver_id: Int,
-    val vehicle_id: Int,
+    val driver_id: Int?,
+    val vehicle_id: Int?,
     val status: String,
-    val fare: Int,
-    val distance_km: Int,
-    val duration_minutes: Int,
+    val fare: Int?,
+    val distance_km: Double?,
+    val duration_minutes: Int?,
     val requested_at: String,
-    val accepted_at: String,
-    val started_at: String,
-    val completed_at: String,
-    val cancelled_at: String
+    val accepted_at: String?,
+    val started_at: String?,
+    val completed_at: String?,
+    val cancelled_at: String?
 )

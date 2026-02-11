@@ -5,14 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adriwebicu.deliverygirls.core.auth.TokenManager
 import com.adriwebicu.deliverygirls.features.auth.domain.usecase.LoginUseCase
+import com.adriwebicu.deliverygirls.features.auth.presentation.ui.screens.LoginUIState
 import kotlinx.coroutines.launch
 
-sealed class LoginUIState {
-    object Idle : LoginUIState()
-    object Loading : LoginUIState()
-    data class Success(val token: String) : LoginUIState()
-    data class Error(val message: String) : LoginUIState()
-}
 
 class LoginViewModel(
     private val loginUseCase: LoginUseCase,

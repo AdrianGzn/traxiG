@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripsUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripsUIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,12 +13,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class TripsViewModel(
-    private val getTripsUseCase: GetTripsUseCase,
+    private val getTripsUseCase: GetMyTripsUseCase,
     private val deleteTripUseCase: DeleteTripUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TripsUIState())
-    val uiState: StateFlow<TripsUIState> = _uiState.asStateFlow()
+    val uiState = _uiState.asStateFlow()
 
     private val _selectedTripForDelete = MutableStateFlow<Trip?>(null)
     val selectedTripForDelete: StateFlow<Trip?> = _selectedTripForDelete.asStateFlow()

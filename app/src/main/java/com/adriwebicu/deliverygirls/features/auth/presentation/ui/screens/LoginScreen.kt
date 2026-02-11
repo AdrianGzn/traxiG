@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginViewModel
-import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginUIState
 import com.adriwebicu.deliverygirls.ui.lazy.Screen
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation

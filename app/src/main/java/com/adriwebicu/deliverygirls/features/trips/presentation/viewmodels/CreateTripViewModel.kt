@@ -35,17 +35,17 @@ class CreateTripViewModel(
                 dropoff_longitude = tripData.dropoffLongitude,
                 notes = tripData.notes,
                 passenger_id = 1,
-                driver_id = 0,
-                vehicle_id = 0,
+                driver_id = null,
+                vehicle_id = null,
                 status = "pending",
                 fare = calculateFare(tripData.distance),
                 distance_km = tripData.distance,
                 duration_minutes = tripData.duration,
                 requested_at = getCurrentTimestamp(),
-                accepted_at = "",
-                started_at = "",
-                completed_at = "",
-                cancelled_at = ""
+                accepted_at = null,
+                started_at = null,
+                completed_at = null,
+                cancelled_at = null
             )
 
             val result = createTripUseCase(trip)
@@ -70,8 +70,8 @@ class CreateTripViewModel(
         _snackbarMessage.value = null
     }
 
-    private fun calculateFare(distance: Int): Int {
-        return distance * 100
+    private fun calculateFare(distance: Double): Int {
+        return (distance * 100).toInt()
     }
 
     private fun getCurrentTimestamp(): String {
@@ -88,13 +88,13 @@ class CreateTripViewModel(
 
     data class TripData(
         val pickupLocation: String = "",
-        val pickupLatitude: Int = 0,
-        val pickupLongitude: Int = 0,
+        val pickupLatitude: Double = 0.0,
+        val pickupLongitude: Double = 0.0,
         val dropoffLocation: String = "",
-        val dropoffLatitude: Int = 0,
-        val dropoffLongitude: Int = 0,
+        val dropoffLatitude: Double = 0.0,
+        val dropoffLongitude: Double = 0.0,
         val notes: String = "",
-        val distance: Int = 0,
+        val distance: Double = 0.0,
         val duration: Int = 0
     )
 }

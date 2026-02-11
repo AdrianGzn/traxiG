@@ -3,7 +3,7 @@ package com.adriwebicu.deliverygirls.features.trips.domain.usescases
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
 
-class GetTripsUseCase(
+class GetMyTripsUseCase(
     private val repository: TripRepository
 ) {
     suspend operator fun invoke(): Result<List<Trip>> {

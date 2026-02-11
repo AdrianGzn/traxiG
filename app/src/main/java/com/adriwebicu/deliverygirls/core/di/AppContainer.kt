@@ -28,11 +28,12 @@ class AppContainer(context: Context) {
     val authApi: AuthApi by lazy {
         retrofit.create(AuthApi::class.java)
     }
-    val exerciseApi: TripsApi by lazy {
+
+    val tripsApi: TripsApi by lazy {
         retrofit.create(TripsApi::class.java)
     }
 
     val exerciseRepository: TripRepository by lazy {
-        TripsRepositoryImpl(exerciseApi)
+        TripsRepositoryImpl(tripsApi)
     }
 }

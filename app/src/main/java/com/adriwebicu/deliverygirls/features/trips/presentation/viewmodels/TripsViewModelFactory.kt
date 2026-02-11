@@ -7,11 +7,11 @@ import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginV
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.CreateTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripsUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripUseCase
 
 class TripsViewModelFactory(
-    private val getTripsUseCase: GetTripsUseCase,
+    private val getTripsUseCase: GetMyTripsUseCase,
     private val deleteTripUseCase: DeleteTripUseCase
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {

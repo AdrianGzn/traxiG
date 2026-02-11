@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,12 +22,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModel
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModelFactory
-
 
 @Composable
 fun TripsScreen(
-    viewModel: TripsViewModel,
+    viewModel: TripsViewModel = viewModel(),
     onAddTrip: () -> Unit = {},
     onEditTrip: (Trip) -> Unit = {},
     onViewTrip: (Trip) -> Unit = {},
@@ -53,7 +52,6 @@ fun TripsScreen(
         modifier = modifier
     )
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,7 +103,7 @@ fun TripsScreenContent(
         ) {
             // Mostrar error si existe
             uiState.error?.let { error ->
-                if (error.isNotBlank() && !uiState.isLoading) {
+                if (!uiState.isLoading) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -399,21 +397,21 @@ fun TripCard(
                 // Duración
                 TripDetailItem(
                     icon = Icons.Default.DateRange,
-                    text = "${trip.duration_minutes} min",
+                    text = "${trip.duration_minutes ?: 0} min",
                     iconColor = MaterialTheme.colorScheme.primary
                 )
 
                 // Distancia
                 TripDetailItem(
                     icon = Icons.Default.KeyboardArrowRight,
-                    text = "${trip.distance_km} km",
+                    text = "${trip.distance_km ?: 0.0} km",
                     iconColor = MaterialTheme.colorScheme.primary
                 )
 
                 // Tarifa
                 TripDetailItem(
                     icon = Icons.Default.Info,
-                    text = "$${trip.fare}",
+                    text = "$${trip.fare ?: 0}",
                     iconColor = MaterialTheme.colorScheme.primary
                 )
             }
@@ -431,9 +429,10 @@ fun TripCard(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 // Notas (si existen)
-                if (trip.notes.isNotBlank()) {
+                val notes = trip.notes ?: ""
+                if (notes.isNotBlank()) {
                     Text(
-                        text = trip.notes,
+                        text = notes,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -532,26 +531,26 @@ fun TripCardPreview() {
         Surface {
             TripCard(
                 trip = Trip(
-                    pickup_location = "Centro Comercial Galerías",
-                    pickup_latitude = 19,
-                    pickup_longitude = -99,
-                    dropoff_location = "Condesa, Ciudad de México",
-                    dropoff_latitude = 19,
-                    dropoff_longitude = -99,
-                    notes = "Llevar paquete pequeño, no hay prisa",
                     id = 1,
+                    pickup_location = "Centro Comercial Galerías",
+                    pickup_latitude = 19.0,
+                    pickup_longitude = -99.0,
+                    dropoff_location = "Condesa, Ciudad de México",
+                    dropoff_latitude = 19.0,
+                    dropoff_longitude = -99.0,
+                    notes = "Llevar paquete pequeño, no hay prisa",
                     passenger_id = 101,
                     driver_id = 201,
                     vehicle_id = 301,
                     status = "Pendiente",
                     fare = 150,
-                    distance_km = 8,
+                    distance_km = 8.5,
                     duration_minutes = 25,
                     requested_at = "2024-01-15T10:30:00",
-                    accepted_at = "",
-                    started_at = "",
-                    completed_at = "",
-                    cancelled_at = ""
+                    accepted_at = null,
+                    started_at = null,
+                    completed_at = null,
+                    cancelled_at = null
                 ),
                 onClick = {},
                 onEdit = {},
@@ -566,55 +565,57 @@ fun TripCardPreview() {
 fun TripsScreenPreview() {
     val fakeTrips = listOf(
         Trip(
-            pickup_location = "Aeropuerto Internacional",
-            pickup_latitude = 0,
-            pickup_longitude = 0,
-            dropoff_location = "Hotel Downtown",
-            dropoff_latitude = 0,
-            dropoff_longitude = 0,
-            notes = "Pasajero con equipaje especial",
             id = 1,
+            pickup_location = "Aeropuerto Internacional",
+            pickup_latitude = 0.0,
+            pickup_longitude = 0.0,
+            dropoff_location = "Hotel Downtown",
+            dropoff_latitude = 0.0,
+            dropoff_longitude = 0.0,
+            notes = "Pasajero con equipaje especial",
             passenger_id = 1,
             driver_id = 1,
             vehicle_id = 1,
             status = "Completado",
             fare = 350,
-            distance_km = 25,
+            distance_km = 25.0,
             duration_minutes = 45,
             requested_at = "",
-            accepted_at = "",
-            started_at = "",
-            completed_at = "",
-            cancelled_at = ""
+            accepted_at = null,
+            started_at = null,
+            completed_at = null,
+            cancelled_at = null
         ),
         Trip(
-            pickup_location = "Estación Central",
-            pickup_latitude = 0,
-            pickup_longitude = 0,
-            dropoff_location = "Parque Industrial",
-            dropoff_latitude = 0,
-            dropoff_longitude = 0,
-            notes = "Recoger antes de las 3 PM",
             id = 2,
+            pickup_location = "Estación Central",
+            pickup_latitude = 0.0,
+            pickup_longitude = 0.0,
+            dropoff_location = "Parque Industrial",
+            dropoff_latitude = 0.0,
+            dropoff_longitude = 0.0,
+            notes = "Recoger antes de las 3 PM",
             passenger_id = 2,
             driver_id = 2,
             vehicle_id = 2,
             status = "En curso",
             fare = 180,
-            distance_km = 15,
+            distance_km = 15.0,
             duration_minutes = 30,
             requested_at = "",
-            accepted_at = "",
-            started_at = "",
-            completed_at = "",
-            cancelled_at = ""
+            accepted_at = null,
+            started_at = null,
+            completed_at = null,
+            cancelled_at = null
         )
     )
 
     val fakeState = TripsUIState(
         isLoading = false,
         trips = fakeTrips,
-        error = null
+        error = null,
+        isRefreshing = false,
+        isFilterExpanded = false
     )
 
     MaterialTheme {

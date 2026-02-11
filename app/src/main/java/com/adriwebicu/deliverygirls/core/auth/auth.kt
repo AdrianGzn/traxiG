@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 
 class TokenManager(context: Context) {
+
     private val prefs: SharedPreferences =
         context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
 
@@ -16,6 +17,6 @@ class TokenManager(context: Context) {
     }
 
     fun clearToken() {
-        prefs.edit().remove("access_token").apply()
+        prefs.edit().clear().apply()
     }
 }

@@ -379,160 +379,77 @@ fun TripDetailScreenContent(
         )
     }
 }
-
 @Composable
 fun TripLocationSection(
     pickupLocation: String,
     dropoffLocation: String,
-    pickupLatitude: Int,
-    pickupLongitude: Int,
-    dropoffLatitude: Int,
-    dropoffLongitude: Int,
+    pickupLatitude: Double,
+    pickupLongitude: Double,
+    dropoffLatitude: Double,
+    dropoffLongitude: Double,
     isEditing: Boolean,
     onPickupLocationChange: (String) -> Unit = {},
     onDropoffLocationChange: (String) -> Unit = {}
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
         Text(
             text = "Ubicaciones",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium
         )
 
-        // Punto de recogida
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    Icons.Default.LocationOn,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = "Recogida",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-
-            if (isEditing) {
-                OutlinedTextField(
-                    value = pickupLocation,
-                    onValueChange = onPickupLocationChange,
-                    label = { Text("Dirección de recogida") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-            } else {
-                Text(
-                    text = pickupLocation,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = "Lat: ${pickupLatitude}°",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = "Lon: ${pickupLongitude}°",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        // Separador
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                Icons.Filled.KeyboardArrowDown,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp)
+        Text("Recogida")
+        if (isEditing) {
+            OutlinedTextField(
+                value = pickupLocation,
+                onValueChange = onPickupLocationChange,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
             )
+        } else {
+            Text(pickupLocation)
         }
 
-        // Punto de destino
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    Icons.Filled.PlayArrow,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = "Destino",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
-                )
-            }
+        Text("Lat: $pickupLatitude")
+        Text("Lon: $pickupLongitude")
 
-            if (isEditing) {
-                OutlinedTextField(
-                    value = dropoffLocation,
-                    onValueChange = onDropoffLocationChange,
-                    label = { Text("Dirección de destino") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-            } else {
-                Text(
-                    text = dropoffLocation,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+        Divider()
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = "Lat: ${dropoffLatitude}°",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = "Lon: ${dropoffLongitude}°",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+        Text("Destino")
+        if (isEditing) {
+            OutlinedTextField(
+                value = dropoffLocation,
+                onValueChange = onDropoffLocationChange,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+        } else {
+            Text(dropoffLocation)
         }
+
+        Text("Lat: $dropoffLatitude")
+        Text("Lon: $dropoffLongitude")
     }
 }
 
 @Composable
 fun TripDetailsSection(
-    distance: Int,
-    duration: Int,
-    fare: Int,
+    distance: Double?,
+    duration: Int?,
+    fare: Int?,
     isEditing: Boolean,
-    onDistanceChange: (Int) -> Unit = {},
+    onDistanceChange: (Double) -> Unit = {},
     onDurationChange: (Int) -> Unit = {},
     onFareChange: (Int) -> Unit = {}
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+
+    val safeDistance = distance ?: 0.0
+    val safeDuration = duration ?: 0
+    val safeFare = fare ?: 0
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
         Text(
             text = "Detalles del Viaje",
             style = MaterialTheme.typography.titleMedium,
@@ -540,57 +457,49 @@ fun TripDetailsSection(
         )
 
         if (isEditing) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+
                 OutlinedTextField(
-                    value = distance.toString(),
-                    onValueChange = { onDistanceChange(it.toIntOrNull() ?: distance) },
-                    label = { Text("Distancia") },
+                    value = safeDistance.toString(),
+                    onValueChange = {
+                        onDistanceChange(it.toDoubleOrNull() ?: safeDistance)
+                    },
                     modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    prefix = { Text("km") }
+                    label = { Text("Distancia (km)") }
                 )
 
                 OutlinedTextField(
-                    value = duration.toString(),
-                    onValueChange = { onDurationChange(it.toIntOrNull() ?: duration) },
-                    label = { Text("Duración") },
+                    value = safeDuration.toString(),
+                    onValueChange = {
+                        onDurationChange(it.toIntOrNull() ?: safeDuration)
+                    },
                     modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    prefix = { Text("min") }
+                    label = { Text("Duración (min)") }
                 )
 
                 OutlinedTextField(
-                    value = fare.toString(),
-                    onValueChange = { onFareChange(it.toIntOrNull() ?: fare) },
-                    label = { Text("Tarifa") },
+                    value = safeFare.toString(),
+                    onValueChange = {
+                        onFareChange(it.toIntOrNull() ?: safeFare)
+                    },
                     modifier = Modifier.weight(1f),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    prefix = { Text("$") }
+                    label = { Text("Tarifa") }
                 )
             }
+
         } else {
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                TripDetailItem(
-                    icon = Icons.Default.KeyboardArrowLeft,
-                    text = "${distance} km",
-                    label = "Distancia"
-                )
-                TripDetailItem(
-                    icon = Icons.Default.KeyboardArrowRight,
-                    text = "${duration} min",
-                    label = "Duración"
-                )
-                TripDetailItem(
-                    icon = Icons.Default.Info,
-                    text = "$${fare}",
-                    label = "Tarifa"
-                )
+                Text("Distancia: $safeDistance km")
+                Text("Duración: $safeDuration min")
+                Text("Tarifa: $$safeFare")
             }
         }
     }
@@ -627,84 +536,65 @@ fun TripDetailItem(
 
 @Composable
 fun TripNotesSection(
-    notes: String,
+    notes: String?,
     isEditing: Boolean,
     onNotesChange: (String) -> Unit = {}
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                Icons.Default.CheckCircle,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-            Text(
-                text = "Notas",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium
-            )
-        }
+
+    val safeNotes = notes.orEmpty()
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
+        Text(
+            text = "Notas",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium
+        )
 
         if (isEditing) {
             OutlinedTextField(
-                value = notes,
+                value = safeNotes,
                 onValueChange = onNotesChange,
-                label = { Text("Notas adicionales") },
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 3
             )
-        } else if (notes.isNotBlank()) {
-            Text(
-                text = notes,
-                style = MaterialTheme.typography.bodyMedium
-            )
         } else {
-            Text(
-                text = "Sin notas adicionales",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (safeNotes.isBlank()) {
+                Text("Sin notas adicionales")
+            } else {
+                Text(safeNotes)
+            }
         }
     }
 }
 
 @Composable
 fun TripInfoSection(trip: Trip) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
         Text(
             text = "Información Adicional",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium
         )
 
-        InfoRow(label = "Pasajero ID", value = trip.passenger_id.toString())
-        InfoRow(label = "Conductor ID", value = trip.driver_id.toString())
-        InfoRow(label = "Vehículo ID", value = trip.vehicle_id.toString())
-        InfoRow(label = "Solicitado", value = trip.requested_at)
+        InfoRow("Pasajero ID", trip.passenger_id.toString())
+        InfoRow("Conductor ID", trip.driver_id?.toString() ?: "No asignado")
+        InfoRow("Vehículo ID", trip.vehicle_id?.toString() ?: "No asignado")
+        InfoRow("Solicitado", trip.requested_at)
 
-        if (trip.accepted_at.isNotBlank()) {
-            InfoRow(label = "Aceptado", value = trip.accepted_at)
-        }
+        if (!trip.accepted_at.isNullOrBlank())
+            InfoRow("Aceptado", trip.accepted_at)
 
-        if (trip.started_at.isNotBlank()) {
-            InfoRow(label = "Iniciado", value = trip.started_at)
-        }
+        if (!trip.started_at.isNullOrBlank())
+            InfoRow("Iniciado", trip.started_at)
 
-        if (trip.completed_at.isNotBlank()) {
-            InfoRow(label = "Completado", value = trip.completed_at)
-        }
+        if (!trip.completed_at.isNullOrBlank())
+            InfoRow("Completado", trip.completed_at)
 
-        if (trip.cancelled_at.isNotBlank()) {
-            InfoRow(label = "Cancelado", value = trip.cancelled_at)
-        }
+        if (!trip.cancelled_at.isNullOrBlank())
+            InfoRow("Cancelado", trip.cancelled_at)
     }
 }
 
@@ -727,49 +617,48 @@ fun InfoRow(label: String, value: String) {
     }
 }
 
+
 @Preview(showBackground = true)
 @Composable
 fun TripDetailScreenPreview() {
+
     val fakeTrip = Trip(
-        pickup_location = "Centro Comercial Galerías",
-        pickup_latitude = 19,
-        pickup_longitude = -99,
-        dropoff_location = "Condesa, Ciudad de México",
-        dropoff_latitude = 19,
-        dropoff_longitude = -99,
-        notes = "Llevar paquete pequeño, no hay prisa. Contacto: 555-1234",
         id = 1,
+        pickup_location = "Centro Comercial",
+        pickup_latitude = 19.4326,
+        pickup_longitude = -99.1332,
+        dropoff_location = "Condesa",
+        dropoff_latitude = 19.4100,
+        dropoff_longitude = -99.1700,
+        notes = "Entrega rápida",
         passenger_id = 101,
-        driver_id = 201,
-        vehicle_id = 301,
+        driver_id = null,
+        vehicle_id = null,
         status = "Pendiente",
         fare = 150,
-        distance_km = 8,
+        distance_km = 8.5,
         duration_minutes = 25,
         requested_at = "2024-01-15T10:30:00",
-        accepted_at = "2024-01-15T10:35:00",
-        started_at = "2024-01-15T10:40:00",
-        completed_at = "2024-01-15T11:05:00",
-        cancelled_at = ""
+        accepted_at = null,
+        started_at = null,
+        completed_at = null,
+        cancelled_at = null
     )
 
     MaterialTheme {
-        Surface {
-            TripDetailScreenContent(
-                uiState = TripDetailViewModel.TripDetailUiState.Success(fakeTrip),
-                isEditing = false,
-                showDeleteDialog = false,
-                snackbarMessage = null,
-                onBack = {},
-                onStartEditing = {},
-                onCancelEditing = {},
-                onUpdateTrip = {},
-                onShowDeleteConfirmation = {},
-                onConfirmDelete = {},
-                onCancelDelete = {},
-                onDismissSnackbar = {},
-                onTripUpdated = {}
-            )
-        }
+        TripDetailScreenContent(
+            uiState = TripDetailViewModel.TripDetailUiState.Success(fakeTrip),
+            isEditing = false,
+            showDeleteDialog = false,
+            snackbarMessage = null,
+            onBack = {},
+            onStartEditing = {},
+            onCancelEditing = {},
+            onUpdateTrip = {},
+            onShowDeleteConfirmation = {},
+            onConfirmDelete = {},
+            onCancelDelete = {},
+            onDismissSnackbar = {}
+        )
     }
 }
