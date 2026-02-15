@@ -57,28 +57,18 @@ fun CreateTripScreenContent(
 ) {
     var pickupLocation by remember { mutableStateOf("") }
     var dropoffLocation by remember { mutableStateOf("") }
-    var pickupLatitude by remember { mutableStateOf("") }
-    var pickupLongitude by remember { mutableStateOf("") }
-    var dropoffLatitude by remember { mutableStateOf("") }
-    var dropoffLongitude by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
     var distance by remember { mutableStateOf("") }
     var duration by remember { mutableStateOf("") }
 
     val isFormValid = pickupLocation.isNotBlank() && dropoffLocation.isNotBlank()
 
-    // Observar cuando el viaje se crea exitosamente
     LaunchedEffect(uiState) {
         if (uiState is CreateTripViewModel.CreateTripUiState.Success) {
             val trip = (uiState as CreateTripViewModel.CreateTripUiState.Success).trip
             onTripCreated(trip)
-            // Limpiar formulario
             pickupLocation = ""
             dropoffLocation = ""
-            pickupLatitude = ""
-            pickupLongitude = ""
-            dropoffLatitude = ""
-            dropoffLongitude = ""
             notes = ""
             distance = ""
             duration = ""
@@ -86,11 +76,9 @@ fun CreateTripScreenContent(
         }
     }
 
-    // Mostrar snackbar
+
     snackbarMessage?.let { message ->
         LaunchedEffect(message) {
-            // Aquí podrías usar un SnackbarHost si lo prefieres
-            // Por ahora solo se muestra en el estado
         }
     }
 
@@ -116,11 +104,7 @@ fun CreateTripScreenContent(
                     onClick = {
                         val tripData = CreateTripViewModel.TripData(
                             pickupLocation = pickupLocation,
-                            pickupLatitude = pickupLatitude.toDoubleOrNull() ?: 0.0,
-                            pickupLongitude = pickupLongitude.toDoubleOrNull() ?: 0.0,
                             dropoffLocation = dropoffLocation,
-                            dropoffLatitude = dropoffLatitude.toDoubleOrNull() ?: 0.0,
-                            dropoffLongitude = dropoffLongitude.toDoubleOrNull() ?: 0.0,
                             notes = notes,
                             distance = distance.toDoubleOrNull() ?: 0.0,
                             duration = duration.toIntOrNull() ?: 0
@@ -217,36 +201,7 @@ fun CreateTripScreenContent(
                                 }
                             )
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                OutlinedTextField(
-                                    value = pickupLatitude,
-                                    onValueChange = { pickupLatitude = it },
-                                    label = { Text("Latitud") },
-                                    placeholder = { Text("19.4326") },
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number  // CORRECCIÓN: Para decimales usa KeyboardType.Decimal
-                                    ),
-                                    prefix = { Text("°") }
-                                )
 
-                                OutlinedTextField(
-                                    value = pickupLongitude,
-                                    onValueChange = { pickupLongitude = it },
-                                    label = { Text("Longitud") },
-                                    placeholder = { Text("-99.1332") },
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number  // CORRECCIÓN: Para decimales usa KeyboardType.Decimal
-                                    ),
-                                    prefix = { Text("°") }
-                                )
-                            }
                         }
                     }
 
@@ -296,40 +251,10 @@ fun CreateTripScreenContent(
                                 }
                             )
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                OutlinedTextField(
-                                    value = dropoffLatitude,
-                                    onValueChange = { dropoffLatitude = it },
-                                    label = { Text("Latitud") },
-                                    placeholder = { Text("19.4158") },
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number  // CORRECCIÓN: Para decimales usa KeyboardType.Decimal
-                                    ),
-                                    prefix = { Text("°") }
-                                )
 
-                                OutlinedTextField(
-                                    value = dropoffLongitude,
-                                    onValueChange = { dropoffLongitude = it },
-                                    label = { Text("Longitud") },
-                                    placeholder = { Text("-99.1626") },
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number  // CORRECCIÓN: Para decimales usa KeyboardType.Decimal
-                                    ),
-                                    prefix = { Text("°") }
-                                )
-                            }
                         }
                     }
 
-                    // Sección: Detalles del viaje
                     Card(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant

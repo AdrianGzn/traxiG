@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.CreateTripUseCase
+import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,10 +13,12 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class CreateTripViewModel(
-    private val createTripUseCase: CreateTripUseCase
+    private val createTripUseCase: CreateTripUseCase,
+    private val getCurrentUserUseCase: GetCurrentUserUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<CreateTripUiState>(CreateTripUiState.Idle)
+    private val _uiState =
+        MutableStateFlow<CreateTripUiState>(CreateTripUiState.Idle)
     val uiState: StateFlow<CreateTripUiState> = _uiState.asStateFlow()
 
     private val _snackbarMessage = MutableStateFlow<String?>(null)
@@ -24,20 +27,30 @@ class CreateTripViewModel(
     fun createTrip(tripData: TripData) {
         viewModelScope.launch {
             _uiState.value = CreateTripUiState.Loading
+            val userResult = getCurrentUserUseCase()
+
+            if (userResult.isFailure) {
+                _uiState.value = CreateTripUiState.Error(
+                    "No se pudo obtener el usuario logueado"
+                )
+                return@launch
+            }
+
+            val currentUser = userResult.getOrNull()!!
 
             val trip = Trip(
                 id = 0,
                 pickup_location = tripData.pickupLocation,
-                pickup_latitude = tripData.pickupLatitude,
-                pickup_longitude = tripData.pickupLongitude,
+                pickup_latitude = 0.00,
+                pickup_longitude = 0.00,
                 dropoff_location = tripData.dropoffLocation,
-                dropoff_latitude = tripData.dropoffLatitude,
-                dropoff_longitude = tripData.dropoffLongitude,
+                dropoff_latitude = 0.00,
+                dropoff_longitude = 0.00,
                 notes = tripData.notes,
-                passenger_id = 1,
+                passenger_id = currentUser.id,
                 driver_id = null,
                 vehicle_id = null,
-                status = "pending",
+                status = "requested",
                 fare = calculateFare(tripData.distance),
                 distance_km = tripData.distance,
                 duration_minutes = tripData.duration,
@@ -70,13 +83,15 @@ class CreateTripViewModel(
         _snackbarMessage.value = null
     }
 
-    private fun calculateFare(distance: Double): Int {
-        return (distance * 100).toInt()
+    private fun calculateFare(distance: Double): Double {
+        return distance * 100
     }
 
     private fun getCurrentTimestamp(): String {
-        return SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-            .format(Date())
+        return SimpleDateFormat(
+            "yyyy-MM-dd'T'HH:mm:ss",
+            Locale.getDefault()
+        ).format(Date())
     }
 
     sealed class CreateTripUiState {

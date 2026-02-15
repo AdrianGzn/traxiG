@@ -17,7 +17,7 @@ data class TripsDto(
     val driver_id: Int?,
     val vehicle_id: Int?,
     val status: String,
-    val fare: Int?,
+    val fare: Double?,
     val distance_km: Double?,
     val duration_minutes: Int?,
     val requested_at: String,

@@ -20,7 +20,7 @@ interface TripsApi {
     @GET("trips/{id}")
     suspend fun getTripByID(@Path("id") id: String): TripsDto
 
-    @POST("trips")
+    @POST("trips/")
     suspend fun createTrip(@Body trip: TripsDto): TripsDto
 
     @PUT("trips/{id}")

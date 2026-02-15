@@ -3,6 +3,7 @@ package com.adriwebicu.deliverygirls.core.network
 import com.adriwebicu.deliverygirls.core.auth.TokenManager
 import okhttp3.Interceptor
 import okhttp3.Response
+import android.util.Log
 
 class AuthInterceptor(
     private val tokenManager: TokenManager
@@ -11,18 +12,14 @@ class AuthInterceptor(
     override fun intercept(chain: Interceptor.Chain): Response {
         val requestBuilder = chain.request().newBuilder()
 
-        tokenManager.getToken()?.let {
+        val token = tokenManager.getToken()
+        Log.d("AuthInterceptor", "TOKEN EN INTERCEPTOR: $token")
+
+        token?.let {
             requestBuilder.addHeader("Authorization", "Bearer $it")
         }
 
-        val response = chain.proceed(requestBuilder.build())
-
-        response.header("Authorization")?.let { header ->
-            if (header.startsWith("Bearer ")) {
-                tokenManager.saveToken(header.removePrefix("Bearer ").trim())
-            }
-        }
-
-        return response
+        return chain.proceed(requestBuilder.build())
     }
+
 }

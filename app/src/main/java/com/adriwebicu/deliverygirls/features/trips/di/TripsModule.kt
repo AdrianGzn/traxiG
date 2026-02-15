@@ -3,31 +3,39 @@ package com.adriwebicu.deliverygirls.features.trips.di
 import com.adriwebicu.deliverygirls.core.di.AppContainer
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.CreateTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModelFactory
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModelFactory
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModelFactory
+import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
 
 class TripsModule(
     private val appContainer: AppContainer
 ) {
 
+    /* ========= USE CASES ========= */
+
     private fun provideGetTripsUseCase() =
-        GetMyTripsUseCase(appContainer.exerciseRepository)
+        GetMyTripsUseCase(appContainer.tripRepository)
 
     private fun provideGetTripByIdUseCase() =
-        GetTripByIdUseCase(appContainer.exerciseRepository)
+        GetTripByIdUseCase(appContainer.tripRepository)
 
     private fun provideCreateTripUseCase() =
-        CreateTripUseCase(appContainer.exerciseRepository)
+        CreateTripUseCase(appContainer.tripRepository)
 
     private fun provideUpdateTripUseCase() =
-        UpdateTripUseCase(appContainer.exerciseRepository)
+        UpdateTripUseCase(appContainer.tripRepository)
 
     private fun provideDeleteTripUseCase() =
-        DeleteTripUseCase(appContainer.exerciseRepository)
+        DeleteTripUseCase(appContainer.tripRepository)
+
+    private fun provideGetCurrentUserUseCase() =
+        GetCurrentUserUseCase(appContainer.userRepository)
+
+    /* ========= VIEWMODEL FACTORIES ========= */
 
     fun provideTripsViewModelFactory() =
         TripsViewModelFactory(
@@ -39,11 +47,15 @@ class TripsModule(
         TripDetailViewModelFactory(
             getTripByIdUseCase = provideGetTripByIdUseCase(),
             updateTripUseCase = provideUpdateTripUseCase(),
-            deleteTripUseCase = provideDeleteTripUseCase()
+            deleteTripUseCase = provideDeleteTripUseCase(),
+            getCurrentUserUseCase = provideGetCurrentUserUseCase()
         )
+
+
 
     fun provideCreateTripViewModelFactory() =
         CreateTripViewModelFactory(
-            createTripUseCase = provideCreateTripUseCase()
+            createTripUseCase = provideCreateTripUseCase(),
+            getCurrentUserUseCase = provideGetCurrentUserUseCase()
         )
 }

@@ -5,8 +5,11 @@ import com.adriwebicu.deliverygirls.core.auth.TokenManager
 import com.adriwebicu.deliverygirls.core.network.AuthApi
 import com.adriwebicu.deliverygirls.core.network.AuthInterceptor
 import com.adriwebicu.deliverygirls.core.network.TripsApi
+import com.adriwebicu.deliverygirls.core.network.UsersApi
 import com.adriwebicu.deliverygirls.features.trips.data.repositories.TripsRepositoryImpl
 import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
+import com.adriwebicu.deliverygirls.features.users.data.repositories.UserRepositoryImpl
+import com.adriwebicu.deliverygirls.features.users.domain.repositories.UserRepository
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -25,6 +28,7 @@ class AppContainer(context: Context) {
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
+    // APIs
     val authApi: AuthApi by lazy {
         retrofit.create(AuthApi::class.java)
     }
@@ -33,7 +37,16 @@ class AppContainer(context: Context) {
         retrofit.create(TripsApi::class.java)
     }
 
-    val exerciseRepository: TripRepository by lazy {
+    val usersApi: UsersApi by lazy {
+        retrofit.create(UsersApi::class.java)
+    }
+
+    // Repositories
+    val tripRepository: TripRepository by lazy {
         TripsRepositoryImpl(tripsApi)
+    }
+
+    val userRepository: UserRepository by lazy {
+        UserRepositoryImpl(usersApi)
     }
 }

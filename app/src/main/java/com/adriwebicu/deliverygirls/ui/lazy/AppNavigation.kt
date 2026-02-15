@@ -58,13 +58,14 @@ fun AppNavigation(
             route = Screen.TripDetail.route,
             arguments = listOf(navArgument("tripId") { type = NavType.StringType })
         ) { backStackEntry ->
-            val tripId = backStackEntry.arguments?.getString("tripId") ?: return@composable
+
+            val tripId = backStackEntry.arguments?.getString("tripId")
+                ?: return@composable
+
             TripDetailScreen(
                 factory = tripDetailViewModelFactory,
                 tripId = tripId,
-                onBack = { navController.popBackStack() },
-                onTripUpdated = { navController.popBackStack() },
-                onTripDeleted = { navController.popBackStack() }
+                onBack = { navController.popBackStack() }
             )
         }
 
