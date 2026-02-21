@@ -7,19 +7,23 @@ import com.adriwebicu.deliverygirls.features.auth.domain.usecase.LoginUseCase
 import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginViewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.CreateTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetAvailableTripsUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
 
 class TripsViewModelFactory(
     private val getTripsUseCase: GetMyTripsUseCase,
-    private val deleteTripUseCase: DeleteTripUseCase
+    private val deleteTripUseCase: DeleteTripUseCase,
+    private val takeTripUseCase: TakeTripUseCase,
+    private val getAvailableTripsUseCase: GetAvailableTripsUseCase
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(TripsViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return TripsViewModel(getTripsUseCase, deleteTripUseCase) as T
+            return TripsViewModel(getTripsUseCase, deleteTripUseCase, takeTripUseCase, getAvailableTripsUseCase) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

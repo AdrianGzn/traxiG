@@ -23,6 +23,10 @@ interface TripsApi {
     @POST("trips/")
     suspend fun createTrip(@Body trip: TripsDto): TripsDto
 
+    @POST("trips/{id}/take")
+    suspend fun takeTrip(@Path("id") id: String): TripsDto
+
+
     @PUT("trips/{id}")
     suspend fun updateTrip(@Path("id") id: String, @Body trip: TripsDto): TripsDto
 

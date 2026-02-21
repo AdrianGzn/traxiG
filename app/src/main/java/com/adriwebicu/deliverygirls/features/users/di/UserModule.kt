@@ -1,6 +1,8 @@
 package com.adriwebicu.deliverygirls.features.users.di
 
 import com.adriwebicu.deliverygirls.core.di.AppContainer
+import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.UpdateCurrentUserUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.DeactivateCurrentUserUseCase
@@ -47,4 +49,8 @@ class UserModule(
         DriversViewModelFactory(
             getAllDriversUseCase = provideGetAllDriversUseCase()
         )
+    fun provideTakeTripUseCase(repository: TripRepository): TakeTripUseCase {
+        return TakeTripUseCase(repository)
+    }
+
 }

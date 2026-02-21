@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -21,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModel
 
 @Composable
@@ -49,6 +51,7 @@ fun TripsScreen(
             viewModel.loadTrips(isRefreshing = true)
         },
         onClearError = viewModel::clearError,
+        onTakeTrip = { trip -> viewModel.takeTrip(trip.id.toString()) },
         modifier = modifier
     )
 }
@@ -66,6 +69,7 @@ fun TripsScreenContent(
     onCancelDelete: () -> Unit,
     onRefresh: () -> Unit,
     onClearError: () -> Unit,
+    onTakeTrip: (Trip) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -214,61 +218,77 @@ fun TripsScreenContent(
                                 }
                             }
                         }
-
+                        // Mis viajes
                         items(uiState.trips) { trip ->
                             TripCard(
                                 trip = trip,
                                 onClick = { onViewTrip(trip) },
                                 onEdit = { onEditTrip(trip) },
-                                onDelete = { onDeleteTrip(trip) }
+                                onDelete = { onDeleteTrip(trip) },
+                                onTakeTrip = { onTakeTrip(trip) }
+                            )
+                        }
+                        // Viajes disponibles
+                        item {
+                            Text(
+                                text = "Viajes disponibles",
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                        }
+                        items(uiState.availableTrips) { trip ->
+                            TripCard(
+                                trip = trip,
+                                onClick = { onViewTrip(trip) },
+                                onEdit = { onEditTrip(trip) },
+                                onDelete = { onDeleteTrip(trip) },
+                                onTakeTrip = { onTakeTrip(trip) }
                             )
                         }
                     }
                 }
             }
+
+            // Diálogo de confirmación para eliminar
+            selectedTripForDelete?.let { trip ->
+                AlertDialog(
+                    onDismissRequest = onCancelDelete,
+                    title = {
+                        Text(
+                            text = "Eliminar viaje",
+                            fontWeight = FontWeight.Bold
+                        )
+                    },
+                    text = {
+                        Text("¿Estás seguro de eliminar el viaje desde\n\"${trip.pickup_location}\" hasta \"${trip.dropoff_location}\"?\n\nEsta acción no se puede deshacer.")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = { onConfirmDelete(trip) },
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error
+                            )
+                        ) {
+                            Text("ELIMINAR")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = onCancelDelete) {
+                            Text("CANCELAR")
+                        }
+                    }
+                )
+            }
         }
     }
-
-    // Diálogo de confirmación para eliminar
-    selectedTripForDelete?.let { trip ->
-        AlertDialog(
-            onDismissRequest = onCancelDelete,
-            title = {
-                Text(
-                    text = "Eliminar viaje",
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = "¿Estás seguro de eliminar el viaje desde\n\"${trip.pickup_location}\" hasta \"${trip.dropoff_location}\"?\n\nEsta acción no se puede deshacer."
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { onConfirmDelete(trip) },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Text("ELIMINAR")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onCancelDelete) {
-                    Text("CANCELAR")
-                }
-            }
-        )
-    }
 }
-
 @Composable
 fun TripCard(
     trip: Trip,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onTakeTrip: (Trip) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showMenu by remember { mutableStateOf(false) }
@@ -441,6 +461,13 @@ fun TripCard(
                     )
                 }
             }
+            Spacer(modifier = Modifier.height(12.dp))
+            Button(
+                onClick = { onTakeTrip(trip) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Tomar viaje")
+            }
         }
     }
 }
@@ -554,7 +581,8 @@ fun TripCardPreview() {
                 ),
                 onClick = {},
                 onEdit = {},
-                onDelete = {}
+                onDelete = {},
+                onTakeTrip = {}
             )
         }
     }
@@ -613,6 +641,7 @@ fun TripsScreenPreview() {
     val fakeState = TripsUIState(
         isLoading = false,
         trips = fakeTrips,
+        availableTrips = fakeTrips,
         error = null,
         isRefreshing = false,
         isFilterExpanded = false
@@ -630,7 +659,8 @@ fun TripsScreenPreview() {
                 onConfirmDelete = {},
                 onCancelDelete = {},
                 onRefresh = {},
-                onClearError = {}
+                onClearError = {},
+                onTakeTrip = {}
             )
         }
     }

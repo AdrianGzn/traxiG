@@ -9,4 +9,7 @@ interface TripRepository {
     suspend fun getTripByID(id: String): Trip
     suspend fun putTrip(trip: Trip): Trip
     suspend fun deleteTrip(id: String): String
+
+    suspend fun takeTrip(id: String): Trip
+
 }

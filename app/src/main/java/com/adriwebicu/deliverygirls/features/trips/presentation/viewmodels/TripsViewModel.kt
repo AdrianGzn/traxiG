@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetAvailableTripsUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripsUIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +16,9 @@ import kotlinx.coroutines.launch
 
 class TripsViewModel(
     private val getTripsUseCase: GetMyTripsUseCase,
-    private val deleteTripUseCase: DeleteTripUseCase
+    private val deleteTripUseCase: DeleteTripUseCase,
+    private val takeTripUseCase: TakeTripUseCase,
+    private val getAvailableTripsUseCase: GetAvailableTripsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TripsUIState())
@@ -25,6 +29,7 @@ class TripsViewModel(
 
     init {
         loadTrips()
+        loadAvailableTrips()
     }
 
     fun loadTrips(isRefreshing: Boolean = false) {
@@ -50,6 +55,34 @@ class TripsViewModel(
                     isLoading = false,
                     isRefreshing = false,
                     error = result.exceptionOrNull()?.message ?: "Error al cargar los viajes"
+                )
+            }
+        }
+    }
+
+    fun takeTrip(tripId: String) {
+        viewModelScope.launch {
+            val result = takeTripUseCase(tripId)
+            if (result.isSuccess) {
+                loadTrips()
+            } else {
+                _uiState.value = _uiState.value.copy(
+                    error = "Error al tomar el viaje: ${result.exceptionOrNull()?.message}"
+                )
+            }
+        }
+    }
+
+    fun loadAvailableTrips() {
+        viewModelScope.launch {
+            val result = getAvailableTripsUseCase()
+            if (result.isSuccess) {
+                _uiState.value = _uiState.value.copy(
+                    availableTrips = result.getOrNull() ?: emptyList()
+                )
+            } else {
+                _uiState.value = _uiState.value.copy(
+                    error = "Error al cargar viajes disponibles"
                 )
             }
         }
