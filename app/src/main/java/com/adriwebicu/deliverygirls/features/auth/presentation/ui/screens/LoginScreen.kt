@@ -12,6 +12,7 @@ import com.adriwebicu.deliverygirls.ui.lazy.Screen
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
+import timber.log.Timber
 
 
 @Composable
@@ -19,8 +20,12 @@ fun LoginScreen(viewModel: LoginViewModel, navController: NavHostController) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
+    val state by viewModel.uiState.collectAsState()
+
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -38,20 +43,23 @@ fun LoginScreen(viewModel: LoginViewModel, navController: NavHostController) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
         )
         Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = { viewModel.login(email, password) }) {
+        Button(onClick = {
+            Timber.d("Login clicked: $email")
+            viewModel.login(email, password)
+        }) {
             Text("Login")
         }
 
-        when (val state = viewModel.uiState.value) {
+        when (state) {
             is LoginUIState.Loading -> CircularProgressIndicator()
             is LoginUIState.Success -> {
-                LaunchedEffect(Unit) {
-                    navController.navigate(Screen.TripsList.route) {
+                LaunchedEffect(state) {
+                    navController.navigate(Screen.AdminPanic.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 }
             }
-            is LoginUIState.Error -> Text(state.message, color = MaterialTheme.colorScheme.error)
+            is LoginUIState.Error -> Text((state as LoginUIState.Error).message, color = MaterialTheme.colorScheme.error)
             else -> {}
         }
     }

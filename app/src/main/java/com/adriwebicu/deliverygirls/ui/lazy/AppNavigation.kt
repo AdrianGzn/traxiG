@@ -12,6 +12,7 @@ import com.adriwebicu.deliverygirls.core.auth.TokenManager
 import com.adriwebicu.deliverygirls.core.components.Sidebar
 import com.adriwebicu.deliverygirls.features.auth.presentation.ui.screens.LoginScreen
 import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginViewModel
+import com.adriwebicu.deliverygirls.features.panic.presentation.screens.AdminPanicScreen
 import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.PanicViewModel
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.CreateTripScreen
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripDetailScreen
@@ -84,6 +85,11 @@ fun AppNavigation(
                         navController = navController
                     )
                 }
+
+                composable(Screen.AdminPanic.route) {
+                    AdminPanicScreen()
+                }
+
             }
         }
     )
