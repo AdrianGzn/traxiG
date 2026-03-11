@@ -14,19 +14,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModel
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModelFactory
 
 @Composable
 fun CreateTripScreen(
-    factory: CreateTripViewModelFactory,
     onBack: () -> Unit,
     onTripCreated: (Trip) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: CreateTripViewModel = hiltViewModel()
 ) {
-    val viewModel: CreateTripViewModel = viewModel(factory = factory)
     val uiState by viewModel.uiState.collectAsState()
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
 
@@ -42,7 +40,6 @@ fun CreateTripScreen(
     )
 }
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateTripScreenContent(
@@ -52,7 +49,7 @@ fun CreateTripScreenContent(
     onCreateTrip: (CreateTripViewModel.TripData) -> Unit,
     onResetState: () -> Unit,
     onDismissSnackbar: () -> Unit,
-    onTripCreated: (com.adriwebicu.deliverygirls.features.trips.domain.models.Trip) -> Unit = {},
+    onTripCreated: (Trip) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var pickupLocation by remember { mutableStateOf("") }
@@ -73,12 +70,6 @@ fun CreateTripScreenContent(
             distance = ""
             duration = ""
             onResetState()
-        }
-    }
-
-
-    snackbarMessage?.let { message ->
-        LaunchedEffect(message) {
         }
     }
 
@@ -138,7 +129,6 @@ fun CreateTripScreenContent(
                 )
             }
 
-
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -154,7 +144,6 @@ fun CreateTripScreenContent(
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
-
 
                     Card(
                         colors = CardDefaults.cardColors(
@@ -200,11 +189,8 @@ fun CreateTripScreenContent(
                                     }
                                 }
                             )
-
-
                         }
                     }
-
 
                     Card(
                         colors = CardDefaults.cardColors(
@@ -250,8 +236,6 @@ fun CreateTripScreenContent(
                                     }
                                 }
                             )
-
-
                         }
                     }
 
@@ -324,7 +308,6 @@ fun CreateTripScreenContent(
                         }
                     }
 
-                    // Sección: Notas
                     Card(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant
@@ -368,7 +351,6 @@ fun CreateTripScreenContent(
                         }
                     }
 
-                    // Información requerida
                     Text(
                         text = "* Campos requeridos",
                         style = MaterialTheme.typography.bodySmall,
@@ -377,7 +359,6 @@ fun CreateTripScreenContent(
                 }
             }
 
-            // Mostrar error si existe
             if (uiState is CreateTripViewModel.CreateTripUiState.Error) {
                 val error = (uiState as CreateTripViewModel.CreateTripUiState.Error).message
                 Card(
@@ -415,7 +396,6 @@ fun CreateTripScreenContent(
                 }
             }
 
-            // Mostrar éxito
             if (uiState is CreateTripViewModel.CreateTripUiState.Success) {
                 Card(
                     modifier = Modifier
@@ -460,24 +440,6 @@ fun CreateTripScreenContent(
                     }
                 }
             }
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun CreateTripScreenPreview() {
-    MaterialTheme {
-        Surface {
-            CreateTripScreenContent(
-                uiState = CreateTripViewModel.CreateTripUiState.Idle,
-                snackbarMessage = null,
-                onBack = {},
-                onCreateTrip = {},
-                onResetState = {},
-                onDismissSnackbar = {},
-                onTripCreated = {}
-            )
         }
     }
 }

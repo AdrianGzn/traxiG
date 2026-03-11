@@ -7,12 +7,15 @@ import com.adriwebicu.deliverygirls.features.users.domain.models.UpdateUserReque
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.UpdateCurrentUserUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.DeactivateCurrentUserUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class UserProfileViewModel(
+@HiltViewModel
+class UserProfileViewModel @Inject constructor(
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
     private val updateCurrentUserUseCase: UpdateCurrentUserUseCase,
     private val deactivateCurrentUserUseCase: DeactivateCurrentUserUseCase
@@ -54,7 +57,6 @@ class UserProfileViewModel(
             val result = updateCurrentUserUseCase(updateRequest)
             result.onSuccess { updatedUser ->
                 _updateState.value = UpdateState.Success(updatedUser)
-                // Actualizar también el estado del usuario
                 _userState.value = UserState.Success(updatedUser)
             }.onFailure { exception ->
                 _updateState.value = UpdateState.Error(exception.message ?: "Error al actualizar el perfil")
@@ -82,7 +84,6 @@ class UserProfileViewModel(
         _deactivateState.value = DeactivateState.Idle
     }
 
-    // Estados sellados para el ViewModel
     sealed class UserState {
         object Loading : UserState()
         data class Success(val user: User) : UserState()

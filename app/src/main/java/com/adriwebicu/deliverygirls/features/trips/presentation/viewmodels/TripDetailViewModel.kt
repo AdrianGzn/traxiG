@@ -10,12 +10,15 @@ import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripSt
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.SendPanicAlertUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.models.UserRole
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class TripDetailViewModel(
+@HiltViewModel
+class TripDetailViewModel @Inject constructor(
     private val getTripByIdUseCase: GetTripByIdUseCase,
     private val updateTripStatusUseCase: UpdateTripStatusUseCase,
     private val deleteTripUseCase: DeleteTripUseCase,

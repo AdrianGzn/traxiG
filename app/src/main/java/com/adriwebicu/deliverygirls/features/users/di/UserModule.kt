@@ -1,56 +1,52 @@
 package com.adriwebicu.deliverygirls.features.users.di
 
-import com.adriwebicu.deliverygirls.core.di.AppContainer
-import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
-import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
-import com.adriwebicu.deliverygirls.features.users.domain.usecases.UpdateCurrentUserUseCase
-import com.adriwebicu.deliverygirls.features.users.domain.usecases.DeactivateCurrentUserUseCase
-import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetAllDriversUseCase
-import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetUserByIdUseCase
-import com.adriwebicu.deliverygirls.features.users.presentation.viewmodels.UserProfileViewModelFactory
-import com.adriwebicu.deliverygirls.features.users.presentation.viewmodels.UserDetailViewModelFactory
-import com.adriwebicu.deliverygirls.features.users.presentation.viewmodels.DriversViewModelFactory
+import com.adriwebicu.deliverygirls.core.network.UsersApi
+import com.adriwebicu.deliverygirls.features.users.data.repositories.UserRepositoryImpl
+import com.adriwebicu.deliverygirls.features.users.domain.repositories.UserRepository
+import com.adriwebicu.deliverygirls.features.users.domain.usecases.*
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
-class UserModule(
-    private val appContainer: AppContainer
-) {
+@Module
+@InstallIn(SingletonComponent::class)
+object UserModule {
 
-    // Use Cases providers
-    private fun provideGetCurrentUserUseCase() =
-        GetCurrentUserUseCase(appContainer.userRepository)
-
-    private fun provideUpdateCurrentUserUseCase() =
-        UpdateCurrentUserUseCase(appContainer.userRepository)
-
-    private fun provideDeactivateCurrentUserUseCase() =
-        DeactivateCurrentUserUseCase(appContainer.userRepository)
-
-    private fun provideGetAllDriversUseCase() =
-        GetAllDriversUseCase(appContainer.userRepository)
-
-    private fun provideGetUserByIdUseCase() =
-        GetUserByIdUseCase(appContainer.userRepository)
-
-    // ViewModel Factories
-    fun provideUserProfileViewModelFactory() =
-        UserProfileViewModelFactory(
-            getCurrentUserUseCase = provideGetCurrentUserUseCase(),
-            updateCurrentUserUseCase = provideUpdateCurrentUserUseCase(),
-            deactivateCurrentUserUseCase = provideDeactivateCurrentUserUseCase()
-        )
-
-    fun provideUserDetailViewModelFactory() =
-        UserDetailViewModelFactory(
-            getUserByIdUseCase = provideGetUserByIdUseCase()
-        )
-
-    fun provideDriversViewModelFactory() =
-        DriversViewModelFactory(
-            getAllDriversUseCase = provideGetAllDriversUseCase()
-        )
-    fun provideTakeTripUseCase(repository: TripRepository): TakeTripUseCase {
-        return TakeTripUseCase(repository)
+    @Provides
+    @Singleton
+    fun provideUserRepository(api: UsersApi): UserRepository {
+        return UserRepositoryImpl(api)
     }
 
+    @Provides
+    @Singleton
+    fun provideGetCurrentUserUseCase(repository: UserRepository): GetCurrentUserUseCase {
+        return GetCurrentUserUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUpdateCurrentUserUseCase(repository: UserRepository): UpdateCurrentUserUseCase {
+        return UpdateCurrentUserUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDeactivateCurrentUserUseCase(repository: UserRepository): DeactivateCurrentUserUseCase {
+        return DeactivateCurrentUserUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetAllDriversUseCase(repository: UserRepository): GetAllDriversUseCase {
+        return GetAllDriversUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetUserByIdUseCase(repository: UserRepository): GetUserByIdUseCase {
+        return GetUserByIdUseCase(repository)
+    }
 }

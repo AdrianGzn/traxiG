@@ -1,75 +1,70 @@
 package com.adriwebicu.deliverygirls.features.trips.di
 
-import com.adriwebicu.deliverygirls.core.di.AppContainer
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.CreateTripUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetAvailableTripsUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripStatusUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.SendPanicAlertUseCase   // ✅ import agregado
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModelFactory
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModelFactory
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModelFactory
-import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
+import com.adriwebicu.deliverygirls.core.network.TripsApi
+import com.adriwebicu.deliverygirls.features.trips.data.repositories.TripsRepositoryImpl
+import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.*
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
-class TripsModule(
-    private val appContainer: AppContainer
-) {
+@Module
+@InstallIn(SingletonComponent::class)
+object TripModule {
 
-      private fun provideGetTripsUseCase() =
-        GetMyTripsUseCase(appContainer.tripRepository)
+    @Provides
+    @Singleton
+    fun provideTripRepository(api: TripsApi): TripRepository {
+        return TripsRepositoryImpl(api)
+    }
 
-    private fun provideGetTripByIdUseCase() =
-        GetTripByIdUseCase(appContainer.tripRepository)
+    @Provides
+    @Singleton
+    fun provideGetMyTripsUseCase(repository: TripRepository): GetMyTripsUseCase {
+        return GetMyTripsUseCase(repository)
+    }
 
-    private fun provideCreateTripUseCase() =
-        CreateTripUseCase(appContainer.tripRepository)
+    @Provides
+    @Singleton
+    fun provideGetTripByIdUseCase(repository: TripRepository): GetTripByIdUseCase {
+        return GetTripByIdUseCase(repository)
+    }
 
-    private fun provideUpdateTripUseCase() =
-        UpdateTripStatusUseCase(appContainer.tripRepository)
+    @Provides
+    @Singleton
+    fun provideCreateTripUseCase(repository: TripRepository): CreateTripUseCase {
+        return CreateTripUseCase(repository)
+    }
 
-    private fun provideDeleteTripUseCase() =
-        DeleteTripUseCase(appContainer.tripRepository)
+    @Provides
+    @Singleton
+    fun provideUpdateTripStatusUseCase(repository: TripRepository): UpdateTripStatusUseCase {
+        return UpdateTripStatusUseCase(repository)
+    }
 
-    private fun provideGetCurrentUserUseCase() =
-        GetCurrentUserUseCase(appContainer.userRepository)
+    @Provides
+    @Singleton
+    fun provideDeleteTripUseCase(repository: TripRepository): DeleteTripUseCase {
+        return DeleteTripUseCase(repository)
+    }
 
-    private fun provideGetAvailableTripsUseCase() =
-        GetAvailableTripsUseCase(appContainer.tripRepository)
+    @Provides
+    @Singleton
+    fun provideGetAvailableTripsUseCase(repository: TripRepository): GetAvailableTripsUseCase {
+        return GetAvailableTripsUseCase(repository)
+    }
 
-    private fun provideSendPanicAlertUseCase() =
-        SendPanicAlertUseCase(appContainer.tripRepository)
+    @Provides
+    @Singleton
+    fun provideSendPanicAlertUseCase(repository: TripRepository): SendPanicAlertUseCase {
+        return SendPanicAlertUseCase(repository)
+    }
 
-    private fun provideTakeTripUseCase() =
-        TakeTripUseCase(appContainer.tripRepository)
-
-
-    fun provideTripsViewModelFactory() =
-        TripsViewModelFactory(
-            getTripByIdUseCase = provideGetTripByIdUseCase(),
-            updateTripUseCase = provideUpdateTripUseCase(),
-            getTripsUseCase = provideGetTripsUseCase(),
-            deleteTripUseCase = provideDeleteTripUseCase(),
-            takeTripUseCase = provideTakeTripUseCase(),
-            getAvailableTripsUseCase = provideGetAvailableTripsUseCase(),
-            getCurrentUserUseCase = provideGetCurrentUserUseCase(),
-            sendPanicAlertUseCase = provideSendPanicAlertUseCase()
-        )
-
-    fun provideTripDetailViewModelFactory() =
-        TripDetailViewModelFactory(
-            getTripByIdUseCase = provideGetTripByIdUseCase(),
-            updateTripUseCase = provideUpdateTripUseCase(),
-            deleteTripUseCase = provideDeleteTripUseCase(),
-            getCurrentUserUseCase = provideGetCurrentUserUseCase(),
-            sendPanicAlertUseCase = provideSendPanicAlertUseCase()
-        )
-
-    fun provideCreateTripViewModelFactory() =
-        CreateTripViewModelFactory(
-            createTripUseCase = provideCreateTripUseCase(),
-            getCurrentUserUseCase = provideGetCurrentUserUseCase()
-        )
+    @Provides
+    @Singleton
+    fun provideTakeTripUseCase(repository: TripRepository): TakeTripUseCase {
+        return TakeTripUseCase(repository)
+    }
 }

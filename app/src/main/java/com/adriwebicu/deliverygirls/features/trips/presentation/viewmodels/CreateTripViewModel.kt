@@ -5,20 +5,22 @@ import androidx.lifecycle.viewModelScope
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.CreateTripUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
+import javax.inject.Inject
 
-class CreateTripViewModel(
+@HiltViewModel
+class CreateTripViewModel @Inject constructor(
     private val createTripUseCase: CreateTripUseCase,
     private val getCurrentUserUseCase: GetCurrentUserUseCase
 ) : ViewModel() {
 
-    private val _uiState =
-        MutableStateFlow<CreateTripUiState>(CreateTripUiState.Idle)
+    private val _uiState = MutableStateFlow<CreateTripUiState>(CreateTripUiState.Idle)
     val uiState: StateFlow<CreateTripUiState> = _uiState.asStateFlow()
 
     private val _snackbarMessage = MutableStateFlow<String?>(null)
@@ -30,9 +32,7 @@ class CreateTripViewModel(
             val userResult = getCurrentUserUseCase()
 
             if (userResult.isFailure) {
-                _uiState.value = CreateTripUiState.Error(
-                    "No se pudo obtener el usuario logueado"
-                )
+                _uiState.value = CreateTripUiState.Error("No se pudo obtener el usuario logueado")
                 return@launch
             }
 
@@ -67,9 +67,7 @@ class CreateTripViewModel(
                 _snackbarMessage.value = "Viaje creado exitosamente"
                 CreateTripUiState.Success(result.getOrNull() ?: trip)
             } else {
-                CreateTripUiState.Error(
-                    result.exceptionOrNull()?.message ?: "Error al crear el viaje"
-                )
+                CreateTripUiState.Error(result.exceptionOrNull()?.message ?: "Error al crear el viaje")
             }
         }
     }
@@ -88,10 +86,7 @@ class CreateTripViewModel(
     }
 
     private fun getCurrentTimestamp(): String {
-        return SimpleDateFormat(
-            "yyyy-MM-dd'T'HH:mm:ss",
-            Locale.getDefault()
-        ).format(Date())
+        return SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault()).format(Date())
     }
 
     sealed class CreateTripUiState {

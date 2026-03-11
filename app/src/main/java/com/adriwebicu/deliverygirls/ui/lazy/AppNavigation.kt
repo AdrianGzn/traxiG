@@ -2,7 +2,6 @@ package com.adriwebicu.deliverygirls.ui.lazy
 
 import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,19 +12,16 @@ import com.adriwebicu.deliverygirls.core.auth.TokenManager
 import com.adriwebicu.deliverygirls.core.components.Sidebar
 import com.adriwebicu.deliverygirls.features.auth.presentation.ui.screens.LoginScreen
 import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginViewModel
-import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginViewModelFactory
 import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.PanicViewModel
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.CreateTripScreen
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripDetailScreen
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripsScreen
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.*
+import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModel
+import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModel
+import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModel
 
 @Composable
 fun AppNavigation(
-    loginViewModelFactory: LoginViewModelFactory,
-    tripsViewModelFactory: TripsViewModelFactory,
-    tripDetailViewModelFactory: TripDetailViewModelFactory,
-    createTripViewModelFactory: CreateTripViewModelFactory,
     tokenManager: TokenManager,
     navController: NavHostController = rememberNavController()
 ) {
@@ -50,7 +46,7 @@ fun AppNavigation(
                 }
             ) {
                 composable(Screen.TripsList.route) {
-                    val viewModel: TripsViewModel = viewModel(factory = tripsViewModelFactory)
+                    val viewModel: TripsViewModel = hiltViewModel()
                     TripsScreen(
                         viewModel = viewModel,
                         onAddTrip = { navController.navigate(Screen.CreateTrip.route) },
@@ -65,7 +61,6 @@ fun AppNavigation(
 
                 composable(Screen.CreateTrip.route) {
                     CreateTripScreen(
-                        factory = createTripViewModelFactory,
                         onBack = { navController.popBackStack() },
                         onTripCreated = { navController.popBackStack() }
                     )
@@ -75,19 +70,17 @@ fun AppNavigation(
                     route = Screen.TripDetail.route,
                     arguments = listOf(navArgument("tripId") { type = NavType.StringType })
                 ) { backStackEntry ->
-                    val tripId = backStackEntry.arguments?.getString("tripId")
-                        ?: return@composable
+                    val tripId = backStackEntry.arguments?.getString("tripId") ?: return@composable
                     TripDetailScreen(
-                        factory = tripDetailViewModelFactory,
                         tripId = tripId,
                         onBack = { navController.popBackStack() }
                     )
                 }
 
                 composable(Screen.Login.route) {
-                    val loginViewModel: LoginViewModel = viewModel(factory = loginViewModelFactory)
+                    val viewModel: LoginViewModel = hiltViewModel()
                     LoginScreen(
-                        viewModel = loginViewModel,
+                        viewModel = viewModel,
                         navController = navController
                     )
                 }

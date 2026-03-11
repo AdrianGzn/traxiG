@@ -8,12 +8,15 @@ import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetAvailable
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripsUIState
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class TripsViewModel(
+@HiltViewModel
+class TripsViewModel @Inject constructor(
     private val getMyTripsUseCase: GetMyTripsUseCase,
     private val deleteTripUseCase: DeleteTripUseCase,
     private val takeTripUseCase: TakeTripUseCase,
@@ -25,6 +28,11 @@ class TripsViewModel(
 
     private val _selectedTripForDelete = MutableStateFlow<Trip?>(null)
     val selectedTripForDelete: StateFlow<Trip?> = _selectedTripForDelete.asStateFlow()
+
+    init {
+        loadTrips()
+        loadAvailableTrips()
+    }
 
     fun loadTrips(isRefreshing: Boolean = false) {
         viewModelScope.launch {

@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Vibrator
 import android.os.VibrationEffect
 import android.os.Build
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,29 +16,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModel
-import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModelFactory
 import com.google.android.gms.location.LocationServices
 import androidx.core.app.ActivityCompat
 import android.content.Context
-import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripDetailScreen(
-    factory: TripDetailViewModelFactory,
     tripId: String,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: TripDetailViewModel = hiltViewModel()
 ) {
-    val viewModel: TripDetailViewModel = viewModel(factory = factory)
     val uiState by viewModel.uiState.collectAsState()
     val isDriver by viewModel.isDriver.collectAsState()
     val context = LocalContext.current

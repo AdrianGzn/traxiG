@@ -5,12 +5,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adriwebicu.deliverygirls.features.users.domain.models.User
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetUserByIdUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class UserDetailViewModel(
+@HiltViewModel
+class UserDetailViewModel @Inject constructor(
     private val getUserByIdUseCase: GetUserByIdUseCase,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
