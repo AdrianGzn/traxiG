@@ -1,14 +1,21 @@
 package com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Vibrator
+import android.os.VibrationEffect
+import android.os.Build
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -16,6 +23,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModel
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModelFactory
+import com.google.android.gms.location.LocationServices
+import androidx.core.app.ActivityCompat
+import android.content.Context
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,6 +39,7 @@ fun TripDetailScreen(
     val viewModel: TripDetailViewModel = viewModel(factory = factory)
     val uiState by viewModel.uiState.collectAsState()
     val isDriver by viewModel.isDriver.collectAsState()
+    val context = LocalContext.current
 
     LaunchedEffect(tripId) {
         viewModel.loadTrip(tripId)
@@ -43,16 +55,54 @@ fun TripDetailScreen(
                     }
                 }
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+
+                    // ✅ Validación de permisos antes de usar lastLocation
+                    if (ActivityCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.ACCESS_FINE_LOCATION
+                        ) == PackageManager.PERMISSION_GRANTED ||
+                        ActivityCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        ) == PackageManager.PERMISSION_GRANTED
+                    ) {
+                        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                            location?.let {
+                                viewModel.sendPanicAlert(it.latitude, it.longitude)
+
+                                val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                    vibrator.vibrate(
+                                        VibrationEffect.createOneShot(
+                                            500,
+                                            VibrationEffect.DEFAULT_AMPLITUDE
+                                        )
+                                    )
+                                } else {
+                                    @Suppress("DEPRECATION")
+                                    vibrator.vibrate(500)
+                                }
+                            }
+                        }
+                    }
+                },
+                containerColor = MaterialTheme.colorScheme.error
+            ) {
+                Icon(Icons.Default.Warning, contentDescription = "Botón de Pánico")
+            }
         }
     ) { padding ->
-
         Box(
             modifier = modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
             when (uiState) {
-
                 TripDetailViewModel.TripDetailUiState.Loading -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -63,8 +113,7 @@ fun TripDetailScreen(
                 }
 
                 is TripDetailViewModel.TripDetailUiState.Error -> {
-                    val message =
-                        (uiState as TripDetailViewModel.TripDetailUiState.Error).message
+                    val message = (uiState as TripDetailViewModel.TripDetailUiState.Error).message
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -74,8 +123,7 @@ fun TripDetailScreen(
                 }
 
                 is TripDetailViewModel.TripDetailUiState.Success -> {
-                    val trip =
-                        (uiState as TripDetailViewModel.TripDetailUiState.Success).trip
+                    val trip = (uiState as TripDetailViewModel.TripDetailUiState.Success).trip
 
                     Column(
                         modifier = Modifier
@@ -84,7 +132,6 @@ fun TripDetailScreen(
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-
                         TripStatusSection(
                             status = trip.status,
                             enabled = isDriver,
@@ -117,61 +164,18 @@ fun TripDetailScreen(
     }
 }
 
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripStatusSection(
     status: String,
     enabled: Boolean,
     onStatusChange: (String) -> Unit
 ) {
-    val statuses = listOf("requested", "accepted", "in_progress", "completed")
-    var expanded by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf(status) }
-
     Column {
-        Text(
-            text = "Estado del Viaje",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium
-        )
-
-        ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { if (enabled) expanded = !expanded }
-        ) {
-            OutlinedTextField(
-                value = selected,
-                onValueChange = {},
-                readOnly = true,
-                enabled = enabled,
-                modifier = Modifier.menuAnchor().fillMaxWidth(),
-                label = { Text("Estado") }
-            )
-
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
-                statuses.forEach {
-                    DropdownMenuItem(
-                        text = { Text(it) },
-                        onClick = {
-                            selected = it
-                            expanded = false
-                            onStatusChange(it)
-                        }
-                    )
-                }
+        Text("Estado actual: $status")
+        if (enabled) {
+            Button(onClick = { onStatusChange("completed") }) {
+                Text("Marcar como completado")
             }
-        }
-
-        if (!enabled) {
-            Text(
-                text = "Solo la conductora puede cambiar el estado",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

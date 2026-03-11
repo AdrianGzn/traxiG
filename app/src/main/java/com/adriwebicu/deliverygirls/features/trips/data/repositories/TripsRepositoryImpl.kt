@@ -2,6 +2,7 @@ package com.adriwebicu.deliverygirls.features.trips.data.repositories
 
 import com.adriwebicu.deliverygirls.core.network.TripsApi
 import com.adriwebicu.deliverygirls.features.trips.data.datasourses.remote.mapper.toDomain
+import com.adriwebicu.deliverygirls.features.trips.data.datasourses.remote.model.PanicAlertDto
 import com.adriwebicu.deliverygirls.features.trips.data.datasourses.remote.model.TripsDto
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
@@ -83,4 +84,18 @@ class TripsRepositoryImpl(
         val response = api.takeTrip(id)
         return response.toDomain()
     }
+
+    override suspend fun sendPanicAlert(alert: PanicAlertDto): Result<Unit> {
+        return try {
+            val response = api.sendPanicAlert(alert.trip_id, alert)
+            if (response.isSuccessful) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("Error al enviar alerta: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
 }

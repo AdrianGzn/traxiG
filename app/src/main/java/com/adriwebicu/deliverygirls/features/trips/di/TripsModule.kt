@@ -8,6 +8,7 @@ import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUs
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.SendPanicAlertUseCase   // ✅ import agregado
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModelFactory
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModelFactory
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModelFactory
@@ -17,9 +18,7 @@ class TripsModule(
     private val appContainer: AppContainer
 ) {
 
-    /* ========= USE CASES ========= */
-
-    private fun provideGetTripsUseCase() =
+      private fun provideGetTripsUseCase() =
         GetMyTripsUseCase(appContainer.tripRepository)
 
     private fun provideGetTripByIdUseCase() =
@@ -40,15 +39,23 @@ class TripsModule(
     private fun provideGetAvailableTripsUseCase() =
         GetAvailableTripsUseCase(appContainer.tripRepository)
 
+    private fun provideSendPanicAlertUseCase() =
+        SendPanicAlertUseCase(appContainer.tripRepository)
 
-    /* ========= VIEWMODEL FACTORIES ========= */
+    private fun provideTakeTripUseCase() =
+        TakeTripUseCase(appContainer.tripRepository)
+
 
     fun provideTripsViewModelFactory() =
         TripsViewModelFactory(
+            getTripByIdUseCase = provideGetTripByIdUseCase(),
+            updateTripUseCase = provideUpdateTripUseCase(),
             getTripsUseCase = provideGetTripsUseCase(),
             deleteTripUseCase = provideDeleteTripUseCase(),
             takeTripUseCase = provideTakeTripUseCase(),
-            getAvailableTripsUseCase = provideGetAvailableTripsUseCase()
+            getAvailableTripsUseCase = provideGetAvailableTripsUseCase(),
+            getCurrentUserUseCase = provideGetCurrentUserUseCase(),
+            sendPanicAlertUseCase = provideSendPanicAlertUseCase()
         )
 
     fun provideTripDetailViewModelFactory() =
@@ -56,17 +63,13 @@ class TripsModule(
             getTripByIdUseCase = provideGetTripByIdUseCase(),
             updateTripUseCase = provideUpdateTripUseCase(),
             deleteTripUseCase = provideDeleteTripUseCase(),
-            getCurrentUserUseCase = provideGetCurrentUserUseCase()
+            getCurrentUserUseCase = provideGetCurrentUserUseCase(),
+            sendPanicAlertUseCase = provideSendPanicAlertUseCase()
         )
-
-
 
     fun provideCreateTripViewModelFactory() =
         CreateTripViewModelFactory(
             createTripUseCase = provideCreateTripUseCase(),
             getCurrentUserUseCase = provideGetCurrentUserUseCase()
         )
-    private fun provideTakeTripUseCase() =
-        TakeTripUseCase(appContainer.tripRepository)
-
 }

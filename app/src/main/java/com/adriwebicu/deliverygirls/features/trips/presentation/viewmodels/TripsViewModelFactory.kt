@@ -12,18 +12,28 @@ import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdU
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.SendPanicAlertUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
 
 class TripsViewModelFactory(
+    private val getTripByIdUseCase: GetTripByIdUseCase,
+    private val updateTripUseCase: UpdateTripUseCase,
     private val getTripsUseCase: GetMyTripsUseCase,
     private val deleteTripUseCase: DeleteTripUseCase,
     private val takeTripUseCase: TakeTripUseCase,
-    private val getAvailableTripsUseCase: GetAvailableTripsUseCase
+    private val getAvailableTripsUseCase: GetAvailableTripsUseCase,
+    private val getCurrentUserUseCase: GetCurrentUserUseCase,
+    private val sendPanicAlertUseCase: SendPanicAlertUseCase
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(TripsViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return TripsViewModel(getTripsUseCase, deleteTripUseCase, takeTripUseCase, getAvailableTripsUseCase) as T
+            return TripsViewModel(
+                getTripsUseCase,
+                deleteTripUseCase,
+                takeTripUseCase,
+                getAvailableTripsUseCase
+            ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
@@ -33,7 +43,8 @@ class TripDetailViewModelFactory(
     private val getTripByIdUseCase: GetTripByIdUseCase,
     private val updateTripUseCase: UpdateTripUseCase,
     private val deleteTripUseCase: DeleteTripUseCase,
-    private val getCurrentUserUseCase: GetCurrentUserUseCase
+    private val getCurrentUserUseCase: GetCurrentUserUseCase,
+    private val sendPanicAlertUseCase: SendPanicAlertUseCase
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -41,12 +52,11 @@ class TripDetailViewModelFactory(
             getTripByIdUseCase,
             updateTripUseCase,
             deleteTripUseCase,
-            getCurrentUserUseCase
+            getCurrentUserUseCase,
+            sendPanicAlertUseCase
         ) as T
     }
 }
-
-
 
 class CreateTripViewModelFactory(
     private val createTripUseCase: CreateTripUseCase,

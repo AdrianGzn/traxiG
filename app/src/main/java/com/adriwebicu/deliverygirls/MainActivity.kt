@@ -15,12 +15,31 @@ import com.adriwebicu.deliverygirls.features.auth.presentation.viewmodels.LoginV
 import com.adriwebicu.deliverygirls.features.trips.di.TripsModule
 import com.adriwebicu.deliverygirls.ui.lazy.AppNavigation
 import com.adriwebicu.deliverygirls.ui.theme.DeliveryGirlsTheme
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED) {
+
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ),
+                100 // Código de solicitud
+            )
+        }
 
         val appContainer = AppContainer(applicationContext)
 
