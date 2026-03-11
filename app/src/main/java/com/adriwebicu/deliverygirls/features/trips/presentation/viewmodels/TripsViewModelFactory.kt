@@ -11,13 +11,13 @@ import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetAvailable
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripStatusUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.SendPanicAlertUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
 
 class TripsViewModelFactory(
     private val getTripByIdUseCase: GetTripByIdUseCase,
-    private val updateTripUseCase: UpdateTripUseCase,
+    private val updateTripUseCase: UpdateTripStatusUseCase,
     private val getTripsUseCase: GetMyTripsUseCase,
     private val deleteTripUseCase: DeleteTripUseCase,
     private val takeTripUseCase: TakeTripUseCase,
@@ -41,7 +41,7 @@ class TripsViewModelFactory(
 
 class TripDetailViewModelFactory(
     private val getTripByIdUseCase: GetTripByIdUseCase,
-    private val updateTripUseCase: UpdateTripUseCase,
+    private val updateTripUseCase: UpdateTripStatusUseCase,
     private val deleteTripUseCase: DeleteTripUseCase,
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
     private val sendPanicAlertUseCase: SendPanicAlertUseCase

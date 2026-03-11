@@ -7,4 +7,5 @@ sealed class Screen(val route: String) {
         fun createRoute(tripId: String) = "trip_detail/$tripId"
     }
     object Login : Screen("login")
+    object Panic : Screen("panic")
 }

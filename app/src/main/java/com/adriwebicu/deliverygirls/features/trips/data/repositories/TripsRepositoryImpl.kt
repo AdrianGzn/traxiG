@@ -80,6 +80,7 @@ class TripsRepositoryImpl(
     override suspend fun deleteTrip(id: String): String {
         return api.deleteTrip(id).result
     }
+
     override suspend fun takeTrip(id: String): Trip {
         val response = api.takeTrip(id)
         return response.toDomain()

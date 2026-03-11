@@ -12,17 +12,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModel
 
 @Composable
@@ -35,6 +31,11 @@ fun TripsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val selectedTripForDelete by viewModel.selectedTripForDelete.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.loadTrips()
+        viewModel.loadAvailableTrips()
+    }
 
     TripsScreenContent(
         uiState = uiState,
@@ -49,6 +50,7 @@ fun TripsScreen(
         onCancelDelete = viewModel::clearSelectedTrip,
         onRefresh = {
             viewModel.loadTrips(isRefreshing = true)
+            viewModel.loadAvailableTrips()
         },
         onClearError = viewModel::clearError,
         onTakeTrip = { trip -> viewModel.takeTrip(trip.id.toString()) },
@@ -105,55 +107,48 @@ fun TripsScreenContent(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Mostrar error si existe
             uiState.error?.let { error ->
                 if (!uiState.isLoading) {
-                    Column(
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .padding(16.dp)
                     ) {
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer
-                            ),
-                            modifier = Modifier.fillMaxWidth()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                            Text(
+                                text = error,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(
+                                onClick = onClearError,
+                                modifier = Modifier.size(24.dp)
                             ) {
-                                Text(
-                                    text = error,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = "Cerrar",
+                                    tint = MaterialTheme.colorScheme.onErrorContainer
                                 )
-                                IconButton(
-                                    onClick = onClearError,
-                                    modifier = Modifier.size(24.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Default.Close,
-                                        contentDescription = "Cerrar",
-                                        tint = MaterialTheme.colorScheme.onErrorContainer
-                                    )
-                                }
                             }
                         }
                     }
                 }
             }
 
-            // Contenido principal
             when {
                 uiState.isLoading && !uiState.isRefreshing -> {
-                    // Pantalla de carga inicial
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -171,22 +166,21 @@ fun TripsScreenContent(
                     }
                 }
 
-                uiState.trips.isEmpty() && !uiState.isLoading -> {
-                    // Estado vacío
+                uiState.trips.isEmpty() && uiState.availableTrips.isEmpty() && !uiState.isLoading -> {
                     Column(
                         modifier = Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
+                            imageVector = Icons.Default.ShoppingCart,
                             contentDescription = "Sin viajes",
                             modifier = Modifier.size(80.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "No hay viajes registrados",
+                            text = "No hay viajes disponibles",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium
                         )
@@ -200,12 +194,49 @@ fun TripsScreenContent(
                 }
 
                 else -> {
-                    // Lista de viajes
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        if (uiState.trips.isNotEmpty()) {
+                            item {
+                                Text(
+                                    text = "Mis viajes",
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                )
+                            }
+                            items(uiState.trips) { trip ->
+                                TripCard(
+                                    trip = trip,
+                                    onClick = { onViewTrip(trip) },
+                                    onEdit = { onEditTrip(trip) },
+                                    onTakeTrip = { onTakeTrip(trip) },
+                                    showTakeButton = false
+                                )
+                            }
+                        }
+
+                        if (uiState.availableTrips.isNotEmpty()) {
+                            item {
+                                Text(
+                                    text = "Viajes disponibles",
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                )
+                            }
+                            items(uiState.availableTrips) { trip ->
+                                TripCard(
+                                    trip = trip,
+                                    onClick = { onViewTrip(trip) },
+                                    onEdit = { onEditTrip(trip) },
+                                    onTakeTrip = { onTakeTrip(trip) },
+                                    showTakeButton = true
+                                )
+                            }
+                        }
+
                         if (uiState.isRefreshing) {
                             item {
                                 Box(
@@ -218,38 +249,10 @@ fun TripsScreenContent(
                                 }
                             }
                         }
-                        // Mis viajes
-                        items(uiState.trips) { trip ->
-                            TripCard(
-                                trip = trip,
-                                onClick = { onViewTrip(trip) },
-                                onEdit = { onEditTrip(trip) },
-                                onDelete = { onDeleteTrip(trip) },
-                                onTakeTrip = { onTakeTrip(trip) }
-                            )
-                        }
-                        // Viajes disponibles
-                        item {
-                            Text(
-                                text = "Viajes disponibles",
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(8.dp)
-                            )
-                        }
-                        items(uiState.availableTrips) { trip ->
-                            TripCard(
-                                trip = trip,
-                                onClick = { onViewTrip(trip) },
-                                onEdit = { onEditTrip(trip) },
-                                onDelete = { onDeleteTrip(trip) },
-                                onTakeTrip = { onTakeTrip(trip) }
-                            )
-                        }
                     }
                 }
             }
 
-            // Diálogo de confirmación para eliminar
             selectedTripForDelete?.let { trip ->
                 AlertDialog(
                     onDismissRequest = onCancelDelete,
@@ -282,13 +285,14 @@ fun TripsScreenContent(
         }
     }
 }
+
 @Composable
 fun TripCard(
     trip: Trip,
     onClick: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit,
     onTakeTrip: (Trip) -> Unit,
+    showTakeButton: Boolean,
     modifier: Modifier = Modifier
 ) {
     var showMenu by remember { mutableStateOf(false) }
@@ -306,13 +310,11 @@ fun TripCard(
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
-            // Header con título y menú
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                // Título con pickup_location
                 Text(
                     text = trip.pickup_location,
                     style = MaterialTheme.typography.titleMedium,
@@ -322,7 +324,6 @@ fun TripCard(
                     modifier = Modifier.weight(1f)
                 )
 
-                // Menú de opciones
                 Box {
                     IconButton(
                         onClick = { showMenu = true },
@@ -357,47 +358,23 @@ fun TripCard(
                                 onEdit()
                             }
                         )
-                        DropdownMenuItem(
-                            text = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Default.Delete,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Text("Eliminar")
-                                }
-                            },
-                            onClick = {
-                                showMenu = false
-                                onDelete()
-                            }
-                        )
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Información del viaje
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Ícono de destino
                 Icon(
-                    imageVector = Icons.Default.PlayArrow,
+                    imageVector = Icons.Default.Place,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
-
                 Spacer(modifier = Modifier.width(8.dp))
-
-                // Destino
                 Text(
                     text = trip.dropoff_location,
                     style = MaterialTheme.typography.bodyMedium,
@@ -409,28 +386,22 @@ fun TripCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Detalles del viaje
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Duración
                 TripDetailItem(
-                    icon = Icons.Default.DateRange,
+                    icon = Icons.Default.Notifications,
                     text = "${trip.duration_minutes ?: 0} min",
                     iconColor = MaterialTheme.colorScheme.primary
                 )
-
-                // Distancia
                 TripDetailItem(
-                    icon = Icons.Default.KeyboardArrowRight,
+                    icon = Icons.Default.Star,
                     text = "${trip.distance_km ?: 0.0} km",
                     iconColor = MaterialTheme.colorScheme.primary
                 )
-
-                // Tarifa
                 TripDetailItem(
-                    icon = Icons.Default.Info,
+                    icon = Icons.Default.ShoppingCart,
                     text = "$${trip.fare ?: 0}",
                     iconColor = MaterialTheme.colorScheme.primary
                 )
@@ -438,17 +409,14 @@ fun TripCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Estado y notas
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Estado
                 TripStatusChip(status = trip.status)
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                // Notas (si existen)
                 val notes = trip.notes ?: ""
                 if (notes.isNotBlank()) {
                     Text(
@@ -461,12 +429,18 @@ fun TripCard(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
-            Button(
-                onClick = { onTakeTrip(trip) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Tomar viaje")
+
+            if (showTakeButton) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = { onTakeTrip(trip) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("Tomar viaje")
+                }
             }
         }
     }
@@ -501,30 +475,35 @@ fun TripDetailItem(
 @Composable
 fun TripStatusChip(status: String) {
     val (backgroundColor, textColor, icon) = when (status.lowercase()) {
-        "pendiente" -> Triple(
+        "requested", "pendiente" -> Triple(
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer,
-            Icons.Filled.AccountCircle
+            Icons.Default.KeyboardArrowUp
         )
-        "en curso", "aceptado" -> Triple(
+        "accepted", "aceptado" -> Triple(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
-            Icons.Filled.Person
+            Icons.Default.Person
         )
-        "completado" -> Triple(
+        "in_progress", "en progreso" -> Triple(
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer,
-            Icons.Filled.CheckCircle
+            Icons.Default.Info
         )
-        "cancelado" -> Triple(
+        "completed", "completado" -> Triple(
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer,
+            Icons.Default.CheckCircle
+        )
+        "cancelled", "cancelado" -> Triple(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
-            Icons.Filled.Warning
+            Icons.Default.Warning
         )
         else -> Triple(
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant,
-            Icons.Filled.Face
+            Icons.Default.Info
         )
     }
 
@@ -548,120 +527,5 @@ fun TripStatusChip(status: String) {
             color = textColor,
             fontWeight = FontWeight.Bold
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun TripCardPreview() {
-    MaterialTheme {
-        Surface {
-            TripCard(
-                trip = Trip(
-                    id = 1,
-                    pickup_location = "Centro Comercial Galerías",
-                    pickup_latitude = 19.0,
-                    pickup_longitude = -99.0,
-                    dropoff_location = "Condesa, Ciudad de México",
-                    dropoff_latitude = 19.0,
-                    dropoff_longitude = -99.0,
-                    notes = "Llevar paquete pequeño, no hay prisa",
-                    passenger_id = 101,
-                    driver_id = 201,
-                    vehicle_id = 301,
-                    status = "Pendiente",
-                    fare = 150.0,
-                    distance_km = 8.5,
-                    duration_minutes = 25,
-                    requested_at = "2024-01-15T10:30:00",
-                    accepted_at = null,
-                    started_at = null,
-                    completed_at = null,
-                    cancelled_at = null
-                ),
-                onClick = {},
-                onEdit = {},
-                onDelete = {},
-                onTakeTrip = {}
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun TripsScreenPreview() {
-    val fakeTrips = listOf(
-        Trip(
-            id = 1,
-            pickup_location = "Aeropuerto Internacional",
-            pickup_latitude = 0.0,
-            pickup_longitude = 0.0,
-            dropoff_location = "Hotel Downtown",
-            dropoff_latitude = 0.0,
-            dropoff_longitude = 0.0,
-            notes = "Pasajero con equipaje especial",
-            passenger_id = 1,
-            driver_id = 1,
-            vehicle_id = 1,
-            status = "Completado",
-            fare = 350.0,
-            distance_km = 25.0,
-            duration_minutes = 45,
-            requested_at = "",
-            accepted_at = null,
-            started_at = null,
-            completed_at = null,
-            cancelled_at = null
-        ),
-        Trip(
-            id = 2,
-            pickup_location = "Estación Central",
-            pickup_latitude = 0.0,
-            pickup_longitude = 0.0,
-            dropoff_location = "Parque Industrial",
-            dropoff_latitude = 0.0,
-            dropoff_longitude = 0.0,
-            notes = "Recoger antes de las 3 PM",
-            passenger_id = 2,
-            driver_id = 2,
-            vehicle_id = 2,
-            status = "En curso",
-            fare = 180.0,
-            distance_km = 15.0,
-            duration_minutes = 30,
-            requested_at = "",
-            accepted_at = null,
-            started_at = null,
-            completed_at = null,
-            cancelled_at = null
-        )
-    )
-
-    val fakeState = TripsUIState(
-        isLoading = false,
-        trips = fakeTrips,
-        availableTrips = fakeTrips,
-        error = null,
-        isRefreshing = false,
-        isFilterExpanded = false
-    )
-
-    MaterialTheme {
-        Surface {
-            TripsScreenContent(
-                uiState = fakeState,
-                selectedTripForDelete = null,
-                onAddTrip = {},
-                onEditTrip = {},
-                onViewTrip = {},
-                onDeleteTrip = {},
-                onConfirmDelete = {},
-                onCancelDelete = {},
-                onRefresh = {},
-                onClearError = {},
-                onTakeTrip = {}
-            )
-        }
     }
 }

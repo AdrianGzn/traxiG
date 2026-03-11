@@ -7,7 +7,7 @@ import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetAvailable
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripStatusUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.SendPanicAlertUseCase   // ✅ import agregado
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModelFactory
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModelFactory
@@ -28,7 +28,7 @@ class TripsModule(
         CreateTripUseCase(appContainer.tripRepository)
 
     private fun provideUpdateTripUseCase() =
-        UpdateTripUseCase(appContainer.tripRepository)
+        UpdateTripStatusUseCase(appContainer.tripRepository)
 
     private fun provideDeleteTripUseCase() =
         DeleteTripUseCase(appContainer.tripRepository)

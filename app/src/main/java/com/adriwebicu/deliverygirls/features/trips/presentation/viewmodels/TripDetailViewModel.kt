@@ -6,7 +6,7 @@ import com.adriwebicu.deliverygirls.features.trips.data.datasourses.remote.model
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetTripByIdUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.UpdateTripStatusUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.SendPanicAlertUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.models.UserRole
@@ -15,23 +15,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-
 class TripDetailViewModel(
     private val getTripByIdUseCase: GetTripByIdUseCase,
-    private val updateTripUseCase: UpdateTripUseCase,
+    private val updateTripStatusUseCase: UpdateTripStatusUseCase,
     private val deleteTripUseCase: DeleteTripUseCase,
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
     private val sendPanicAlertUseCase: SendPanicAlertUseCase
 ) : ViewModel() {
 
-    private val _uiState =
-        MutableStateFlow<TripDetailUiState>(TripDetailUiState.Loading)
+    private val _uiState = MutableStateFlow<TripDetailUiState>(TripDetailUiState.Loading)
     val uiState: StateFlow<TripDetailUiState> = _uiState.asStateFlow()
 
     private val _isDriver = MutableStateFlow(false)
     val isDriver: StateFlow<Boolean> = _isDriver.asStateFlow()
 
     private var currentTrip: Trip? = null
+    private var currentTripId: Int? = null
 
     fun loadTrip(tripId: String) {
         viewModelScope.launch {
@@ -40,9 +39,13 @@ class TripDetailViewModel(
             val tripResult = getTripByIdUseCase(tripId)
             val userResult = getCurrentUserUseCase()
 
-            if (tripResult.isFailure || userResult.isFailure) {
-                _uiState.value =
-                    TripDetailUiState.Error("Error cargando información del viaje")
+            if (tripResult.isFailure) {
+                _uiState.value = TripDetailUiState.Error("Error cargando información del viaje")
+                return@launch
+            }
+
+            if (userResult.isFailure) {
+                _uiState.value = TripDetailUiState.Error("Error obteniendo información del usuario")
                 return@launch
             }
 
@@ -50,53 +53,46 @@ class TripDetailViewModel(
             val user = userResult.getOrNull()!!
 
             currentTrip = trip
+            currentTripId = trip.id
 
-            _isDriver.value =
-                user.role == UserRole.driver &&
-                        trip.driver_id == user.id
+            _isDriver.value = user.role == UserRole.driver && trip.driver_id == user.id
 
             _uiState.value = TripDetailUiState.Success(trip)
         }
     }
 
     fun updateStatus(newStatus: String) {
-        val trip = currentTrip ?: return
+        val tripId = currentTripId ?: return
 
         viewModelScope.launch {
             _uiState.value = TripDetailUiState.Loading
 
-            val updatedTrip = trip.copy(status = newStatus)
-            val result = updateTripUseCase(updatedTrip)
+            val result = updateTripStatusUseCase(tripId.toString(), newStatus)
 
-            _uiState.value = if (result.isSuccess) {
-                currentTrip = result.getOrNull()
-                TripDetailUiState.Success(currentTrip!!)
-            } else {
-                TripDetailUiState.Error("Error al actualizar el estado del viaje")
+            result.onSuccess { updatedTrip ->
+                currentTrip = updatedTrip
+                currentTripId = updatedTrip.id
+                _uiState.value = TripDetailUiState.Success(updatedTrip)
+            }.onFailure { exception ->
+                _uiState.value = TripDetailUiState.Error("Error al actualizar el estado del viaje: ${exception.message}")
+                loadTrip(tripId.toString())
             }
         }
     }
 
     fun deleteTrip() {
-        val trip = currentTrip ?: return
+        val tripId = currentTripId ?: return
 
         viewModelScope.launch {
             _uiState.value = TripDetailUiState.Loading
-            val result = deleteTripUseCase(trip.id.toString())
+            val result = deleteTripUseCase(tripId.toString())
 
-            _uiState.value = if (result.isSuccess) {
-                TripDetailUiState.Deleted
+            if (result.isSuccess) {
+                _uiState.value = TripDetailUiState.Deleted
             } else {
-                TripDetailUiState.Error("Error al eliminar el viaje")
+                _uiState.value = TripDetailUiState.Error("Error al eliminar el viaje")
             }
         }
-    }
-
-    sealed class TripDetailUiState {
-        object Loading : TripDetailUiState()
-        data class Success(val trip: Trip) : TripDetailUiState()
-        object Deleted : TripDetailUiState()
-        data class Error(val message: String) : TripDetailUiState()
     }
 
     fun sendPanicAlert(latitude: Double, longitude: Double) {
@@ -119,5 +115,10 @@ class TripDetailViewModel(
         }
     }
 
+    sealed class TripDetailUiState {
+        object Loading : TripDetailUiState()
+        data class Success(val trip: Trip) : TripDetailUiState()
+        object Deleted : TripDetailUiState()
+        data class Error(val message: String) : TripDetailUiState()
+    }
 }
-

@@ -26,7 +26,8 @@ import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripD
 import com.google.android.gms.location.LocationServices
 import androidx.core.app.ActivityCompat
 import android.content.Context
-
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,7 +62,6 @@ fun TripDetailScreen(
                 onClick = {
                     val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
 
-                    // ✅ Validación de permisos antes de usar lastLocation
                     if (ActivityCompat.checkSelfPermission(
                             context,
                             Manifest.permission.ACCESS_FINE_LOCATION
@@ -150,7 +150,9 @@ fun TripDetailScreen(
 
                         InfoRow("Pasajero ID", trip.passenger_id.toString())
                         InfoRow("Conductor ID", trip.driver_id?.toString() ?: "No asignado")
-                        InfoRow("Vehículo ID", trip.vehicle_id?.toString() ?: "No asignado")
+                        InfoRow("Tarifa", "$${trip.fare ?: 0}")
+                        InfoRow("Distancia", "${trip.distance_km ?: 0} km")
+                        InfoRow("Duración", "${trip.duration_minutes ?: 0} min")
                     }
                 }
 
@@ -170,11 +172,65 @@ fun TripStatusSection(
     enabled: Boolean,
     onStatusChange: (String) -> Unit
 ) {
-    Column {
-        Text("Estado actual: $status")
-        if (enabled) {
-            Button(onClick = { onStatusChange("completed") }) {
-                Text("Marcar como completado")
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Estado actual:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                StatusChip(status)
+            }
+
+            if (enabled) {
+                when (status.lowercase()) {
+                    "requested", "pendiente" -> {
+                        Button(
+                            onClick = { onStatusChange("accepted") },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            )
+                        ) {
+                            Text("ACEPTAR VIAJE")
+                        }
+                    }
+                    "accepted", "aceptado" -> {
+                        Button(
+                            onClick = { onStatusChange("in_progress") },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            )
+                        ) {
+                            Text("INICIAR VIAJE")
+                        }
+                    }
+                    "in_progress", "en progreso" -> {
+                        Button(
+                            onClick = { onStatusChange("completed") },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            )
+                        ) {
+                            Text("COMPLETAR VIAJE")
+                        }
+                    }
+                }
             }
         }
     }
@@ -191,37 +247,46 @@ fun InfoRow(label: String, value: String) {
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun TripDetailPreview() {
-    val fakeTrip = Trip(
-        id = 1,
-        pickup_location = "Centro",
-        pickup_latitude = 0.0,
-        pickup_longitude = 0.0,
-        dropoff_location = "Condesa",
-        dropoff_latitude = 0.0,
-        dropoff_longitude = 0.0,
-        notes = "Sin notas",
-        passenger_id = 1,
-        driver_id = 2,
-        vehicle_id = null,
-        status = "requested",
-        fare = null,
-        distance_km = null,
-        duration_minutes = null,
-        requested_at = "2026-02-14T08:00:00",
-        accepted_at = null,
-        started_at = null,
-        completed_at = null,
-        cancelled_at = null
-    )
+fun StatusChip(status: String) {
+    val (backgroundColor, textColor) = when (status.lowercase()) {
+        "requested", "pendiente" -> Pair(
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer
+        )
+        "accepted", "aceptado" -> Pair(
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer
+        )
+        "in_progress", "en progreso" -> Pair(
+            MaterialTheme.colorScheme.tertiaryContainer,
+            MaterialTheme.colorScheme.onTertiaryContainer
+        )
+        "completed", "completado" -> Pair(
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer
+        )
+        "cancelled", "cancelado" -> Pair(
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer
+        )
+        else -> Pair(
+            MaterialTheme.colorScheme.surfaceVariant,
+            MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 
-    MaterialTheme {
-        TripStatusSection(
-            status = fakeTrip.status,
-            enabled = true,
-            onStatusChange = {}
+    Box(
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(backgroundColor)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text = status.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor,
+            fontWeight = FontWeight.Bold
         )
     }
 }

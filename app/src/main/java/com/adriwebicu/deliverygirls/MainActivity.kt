@@ -20,7 +20,6 @@ import android.content.pm.PackageManager
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,14 +29,13 @@ class MainActivity : ComponentActivity() {
             != PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
             != PackageManager.PERMISSION_GRANTED) {
-
             ActivityCompat.requestPermissions(
                 this,
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION
                 ),
-                100 // Código de solicitud
+                100
             )
         }
 
@@ -61,7 +59,8 @@ class MainActivity : ComponentActivity() {
                         loginViewModelFactory = loginViewModelFactory,
                         tripsViewModelFactory = tripsModule.provideTripsViewModelFactory(),
                         tripDetailViewModelFactory = tripsModule.provideTripDetailViewModelFactory(),
-                        createTripViewModelFactory = tripsModule.provideCreateTripViewModelFactory()
+                        createTripViewModelFactory = tripsModule.provideCreateTripViewModelFactory(),
+                        tokenManager = appContainer.tokenManager
                     )
                 }
             }

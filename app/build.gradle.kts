@@ -1,11 +1,14 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.hilt.android)
+    id("kotlin-kapt")
 }
 
 android {
     namespace = "com.adriwebicu.deliverygirls"
-    compileSdk = 36  // Cambiado de compileSdk { version = release(36) }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.adriwebicu.deliverygirls"
@@ -15,8 +18,6 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Opcional para Hilt:
-        // testInstrumentationRunner = "com.adriwebicu.deliverygirls.HiltTestRunner"
     }
 
     buildTypes {
@@ -33,12 +34,13 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     buildFeatures {
         compose = true
     }
 
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.13"  // Compatible con Kotlin 2.0
+        kotlinCompilerExtensionVersion = "1.5.13"
     }
 }
 
@@ -58,13 +60,24 @@ dependencies {
     // ViewModel
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    // Navigation (NUEVO)
+    // Navigation
     implementation(libs.androidx.navigation.compose)
 
     // Networking
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp.logging)
+
+    // Hilt
+    implementation(libs.hilt.android)
+    implementation(libs.hilt.navigation.compose)
+    kapt(libs.hilt.compiler)
+
+    // Location
+    implementation("com.google.android.gms:play-services-location:21.0.1")
+
+    // Timber
+    implementation(libs.timber)                    // <-- AGREGADO
 
     // Testing
     testImplementation(libs.junit)
@@ -74,6 +87,9 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
 
-    implementation("com.google.android.gms:play-services-location:21.0.1")
+// Allow references to generated code
+kapt {
+    correctErrorTypes = true
 }
