@@ -17,8 +17,8 @@ fun AdminPanicScreen(viewModel: PanicViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
-        // Cargar alertas al entrar
-        viewModel.loadMyPanics()
+        // Ahora usamos loadAllPanics()
+        viewModel.loadAllPanics()
     }
 
     Scaffold(

@@ -2,6 +2,7 @@ package com.adriwebicu.deliverygirls.core.di
 
 import com.adriwebicu.deliverygirls.core.auth.TokenManager
 import com.adriwebicu.deliverygirls.core.network.AuthInterceptor
+import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.api.PanicApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -50,5 +51,11 @@ object NetworkModule {
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
+    }
+
+    @Provides
+    @Singleton
+    fun providePanicApi(@DelivaryServiceRetrofit retrofit: Retrofit): PanicApi {
+        return retrofit.create(PanicApi::class.java)
     }
 }

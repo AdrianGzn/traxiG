@@ -2,9 +2,8 @@ package com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
 import com.adriwebicu.deliverygirls.features.panic.domain.usecases.CreatePanicAlertUseCase
-import com.adriwebicu.deliverygirls.features.panic.domain.usecases.GetMyPanicsUseCase
+import com.adriwebicu.deliverygirls.features.panic.domain.usecases.GetAllPanicsUseCase
 import com.adriwebicu.deliverygirls.features.panic.domain.usecases.UpdatePanicStatusUseCase
 import com.adriwebicu.deliverygirls.features.panic.presentation.screens.PanicUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,7 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class PanicViewModel @Inject constructor(
     private val createPanicAlertUseCase: CreatePanicAlertUseCase,
-    private val getMyPanicsUseCase: GetMyPanicsUseCase,
+    private val getAllPanicsUseCase: GetAllPanicsUseCase,
     private val updatePanicStatusUseCase: UpdatePanicStatusUseCase
 ) : ViewModel() {
 
@@ -37,34 +36,24 @@ class PanicViewModel @Inject constructor(
         _showPanicConfirmation.value = false
     }
 
-    fun loadMyPanics() {
+    fun loadAllPanics() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                val result = getMyPanicsUseCase()
+                val result = getAllPanicsUseCase()
                 result.onSuccess { panics ->
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            myPanics = panics,
-                            error = null
-                        )
+                        it.copy(isLoading = false, myPanics = panics, error = null)
                     }
                 }.onFailure { exception ->
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = exception.message ?: "Error al cargar alertas"
-                        )
+                        it.copy(isLoading = false, error = exception.message ?: "Error al cargar alertas")
                     }
                 }
             } catch (e: Exception) {
                 Timber.e(e, "Error loading panics")
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Error al cargar alertas"
-                    )
+                    it.copy(isLoading = false, error = e.message ?: "Error al cargar alertas")
                 }
             }
         }
@@ -88,28 +77,18 @@ class PanicViewModel @Inject constructor(
 
                 result.onSuccess { alert ->
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            lastPanicAlert = alert,
-                            error = null
-                        )
+                        it.copy(isLoading = false, lastPanicAlert = alert, error = null)
                     }
-                    loadMyPanics()
+                    loadAllPanics()
                 }.onFailure { exception ->
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = exception.message ?: "Error al enviar alerta"
-                        )
+                        it.copy(isLoading = false, error = exception.message ?: "Error al enviar alerta")
                     }
                 }
             } catch (e: Exception) {
                 Timber.e(e, "Error sending panic alert")
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Error al enviar alerta"
-                    )
+                    it.copy(isLoading = false, error = e.message ?: "Error al enviar alerta")
                 }
             }
         }
@@ -120,33 +99,22 @@ class PanicViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
                 val result = updatePanicStatusUseCase(panicId, status)
-
                 result.onSuccess { updatedAlert ->
                     _uiState.update { state ->
                         val updatedList = state.myPanics.map {
                             if (it.id == panicId) updatedAlert else it
                         }
-                        state.copy(
-                            isLoading = false,
-                            myPanics = updatedList,
-                            error = null
-                        )
+                        state.copy(isLoading = false, myPanics = updatedList, error = null)
                     }
                 }.onFailure { exception ->
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = exception.message ?: "Error al actualizar estado"
-                        )
+                        it.copy(isLoading = false, error = exception.message ?: "Error al actualizar estado")
                     }
                 }
             } catch (e: Exception) {
                 Timber.e(e, "Error updating panic status")
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Error al actualizar estado"
-                    )
+                    it.copy(isLoading = false, error = e.message ?: "Error al actualizar estado")
                 }
             }
         }
