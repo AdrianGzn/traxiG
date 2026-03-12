@@ -27,12 +27,14 @@ fun AppNavigation(
     navController: NavHostController = rememberNavController()
 ) {
     val panicViewModel: PanicViewModel = hiltViewModel()
+    val tripsViewModel: TripsViewModel = hiltViewModel()
 
     Sidebar(
         navController = navController,
         tokenManager = tokenManager,
         panicViewModel = panicViewModel,
         onLogout = {
+            tokenManager.clearToken()
             navController.navigate(Screen.Login.route) {
                 popUpTo(0) { inclusive = true }
             }
@@ -41,15 +43,19 @@ fun AppNavigation(
             NavHost(
                 navController = navController,
                 startDestination = if (tokenManager.getToken() != null) {
-                    Screen.TripsList.route
+                    val role = tokenManager.getRoleFromToken()
+                    if (role == "admin") {
+                        Screen.AdminPanic.route
+                    } else {
+                        Screen.TripsList.route
+                    }
                 } else {
                     Screen.Login.route
                 }
             ) {
                 composable(Screen.TripsList.route) {
-                    val viewModel: TripsViewModel = hiltViewModel()
                     TripsScreen(
-                        viewModel = viewModel,
+                        viewModel = tripsViewModel,
                         onAddTrip = { navController.navigate(Screen.CreateTrip.route) },
                         onEditTrip = { trip ->
                             navController.navigate(Screen.TripDetail.createRoute(trip.id.toString()))
@@ -61,7 +67,9 @@ fun AppNavigation(
                 }
 
                 composable(Screen.CreateTrip.route) {
+                    val viewModel: CreateTripViewModel = hiltViewModel()
                     CreateTripScreen(
+                        viewModel = viewModel,
                         onBack = { navController.popBackStack() },
                         onTripCreated = { navController.popBackStack() }
                     )
@@ -72,7 +80,9 @@ fun AppNavigation(
                     arguments = listOf(navArgument("tripId") { type = NavType.StringType })
                 ) { backStackEntry ->
                     val tripId = backStackEntry.arguments?.getString("tripId") ?: return@composable
+                    val viewModel: TripDetailViewModel = hiltViewModel()
                     TripDetailScreen(
+                        viewModel = viewModel,
                         tripId = tripId,
                         onBack = { navController.popBackStack() }
                     )
@@ -87,9 +97,8 @@ fun AppNavigation(
                 }
 
                 composable(Screen.AdminPanic.route) {
-                    AdminPanicScreen()
+                    AdminPanicScreen(viewModel = panicViewModel)
                 }
-
             }
         }
     )

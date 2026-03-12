@@ -17,13 +17,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModel
 
 @Composable
 fun TripsScreen(
-    viewModel: TripsViewModel = viewModel(),
+    viewModel: TripsViewModel = hiltViewModel(),
     onAddTrip: () -> Unit = {},
     onEditTrip: (Trip) -> Unit = {},
     onViewTrip: (Trip) -> Unit = {},

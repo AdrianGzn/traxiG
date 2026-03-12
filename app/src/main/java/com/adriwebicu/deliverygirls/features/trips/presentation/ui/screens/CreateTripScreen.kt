@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
@@ -20,10 +19,10 @@ import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.Creat
 
 @Composable
 fun CreateTripScreen(
+    viewModel: CreateTripViewModel = hiltViewModel(),
     onBack: () -> Unit,
     onTripCreated: (Trip) -> Unit = {},
-    modifier: Modifier = Modifier,
-    viewModel: CreateTripViewModel = hiltViewModel()
+    modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
@@ -104,15 +103,7 @@ fun CreateTripScreenContent(
                     },
                     containerColor = MaterialTheme.colorScheme.primary
                 ) {
-                    if (uiState is CreateTripViewModel.CreateTripUiState.Loading) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    } else {
-                        Icon(Icons.Filled.Check, contentDescription = "Crear")
-                    }
+                    Icon(Icons.Filled.Check, contentDescription = "Crear")
                 }
             }
         }

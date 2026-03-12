@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Vibrator
 import android.os.VibrationEffect
 import android.os.Build
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,19 +22,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
+import androidx.core.app.ActivityCompat
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModel
 import com.google.android.gms.location.LocationServices
-import androidx.core.app.ActivityCompat
-import android.content.Context
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripDetailScreen(
+    viewModel: TripDetailViewModel = hiltViewModel(),
     tripId: String,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: TripDetailViewModel = hiltViewModel()
+    modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isDriver by viewModel.isDriver.collectAsState()

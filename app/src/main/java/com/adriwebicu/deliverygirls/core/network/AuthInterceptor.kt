@@ -3,23 +3,30 @@ package com.adriwebicu.deliverygirls.core.network
 import com.adriwebicu.deliverygirls.core.auth.TokenManager
 import okhttp3.Interceptor
 import okhttp3.Response
-import android.util.Log
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AuthInterceptor(
+@Singleton
+class AuthInterceptor @Inject constructor(
     private val tokenManager: TokenManager
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        val requestBuilder = chain.request().newBuilder()
-
+        val originalRequest = chain.request()
         val token = tokenManager.getToken()
-        Log.d("AuthInterceptor", "TOKEN EN INTERCEPTOR: $token")
 
-        token?.let {
-            requestBuilder.addHeader("Authorization", "Bearer $it")
+        Timber.d("AuthInterceptor - Token: $token")
+
+        val requestBuilder = originalRequest.newBuilder()
+
+        if (!token.isNullOrBlank()) {
+            requestBuilder.addHeader("Authorization", "Bearer $token")
+            Timber.d("AuthInterceptor - Header added: Bearer $token")
+        } else {
+            Timber.d("AuthInterceptor - No token available")
         }
 
         return chain.proceed(requestBuilder.build())
     }
-
 }

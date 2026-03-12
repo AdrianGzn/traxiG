@@ -23,4 +23,7 @@ interface PanicApi {
         @Path("panicId") panicId: Int,
         @Body statusUpdate: PanicStatusUpdateDto
     ): PanicResponseDto
+
+    @GET("panic/sse")
+    suspend fun connectToPanicSSE(): retrofit2.Response<okhttp3.ResponseBody>
 }
