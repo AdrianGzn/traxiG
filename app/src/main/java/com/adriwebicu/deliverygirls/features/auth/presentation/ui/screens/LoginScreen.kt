@@ -36,7 +36,8 @@ fun LoginScreen(
                 val successState = state as LoginUIState.Success
                 Timber.d("LoginScreen - Login successful, role: ${successState.role}")
 
-                val destination = if (successState.role == "admin") {
+
+                val destination = if (successState.username == "administradora@example.com") {
                     Screen.AdminPanic.route
                 } else {
                     Screen.TripsList.route

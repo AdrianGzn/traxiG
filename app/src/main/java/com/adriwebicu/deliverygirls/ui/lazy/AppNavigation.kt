@@ -36,13 +36,14 @@ fun AppNavigation(
     val tripsViewModel: TripsViewModel = hiltViewModel()
 
     val token = tokenManager.getToken()
+    val username = if (token != null) tokenManager.getUsernameFromToken() else null
     val userRole = if (token != null) tokenManager.getRoleFromToken() else null
-    val isAdmin = userRole == "admin"
+    val isAdmin = username == "administradora@example.com"
 
     var startDestination by remember { mutableStateOf(Screen.Login.route) }
 
     LaunchedEffect(Unit) {
-        Timber.d("AppNavigation - Token: $token, Role: $userRole, isAdmin: $isAdmin")
+        Timber.d("AppNavigation - Token: $token, Username: $username, Role: $userRole, isAdmin: $isAdmin")
     }
 
     LaunchedEffect(isAdmin) {
@@ -52,7 +53,7 @@ fun AppNavigation(
         }
     }
 
-    LaunchedEffect(token, userRole) {
+    LaunchedEffect(token, username) {
         startDestination = when {
             token == null -> Screen.Login.route
             isAdmin -> Screen.AdminPanic.route

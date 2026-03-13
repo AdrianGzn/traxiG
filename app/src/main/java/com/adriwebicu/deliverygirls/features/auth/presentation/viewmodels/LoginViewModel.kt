@@ -22,13 +22,13 @@ class LoginViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<LoginUIState>(LoginUIState.Idle)
     val uiState: StateFlow<LoginUIState> = _uiState.asStateFlow()
 
-    fun login(email: String, password: String) {
+    fun login(username: String, password: String) {
         viewModelScope.launch {
             _uiState.value = LoginUIState.Loading
-            Timber.d("LoginViewModel - Attempting login for: $email")
+            Timber.d("LoginViewModel - Attempting login for: $username")
 
             try {
-                val response = loginUseCase(email, password)
+                val response = loginUseCase(username, password)
                 Timber.d("LoginViewModel - Login successful, token: ${response.access_token}")
 
                 tokenManager.saveToken(response.access_token)
@@ -41,7 +41,8 @@ class LoginViewModel @Inject constructor(
 
                 _uiState.value = LoginUIState.Success(
                     token = response.access_token,
-                    role = role
+                    role = role,
+                    username = username
                 )
             } catch (e: Exception) {
                 Timber.e(e, "LoginViewModel - Login failed")

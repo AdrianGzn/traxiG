@@ -75,4 +75,21 @@ class TokenManager @Inject constructor(
     }
 
     fun isLoggedIn(): Boolean = getToken() != null
+
+    fun getUsernameFromToken(): String? {
+        val token = getToken() ?: return null
+        return try {
+            val parts = token.split(".")
+            if (parts.size == 3) {
+                val payload = String(android.util.Base64.decode(parts[1], android.util.Base64.URL_SAFE))
+                val json = org.json.JSONObject(payload)
+
+                json.optString("username") ?:
+                json.optString("preferred_username")
+            } else null
+        } catch (e: Exception) {
+            Timber.e(e, "Error parsing token for username")
+            null
+        }
+    }
 }
