@@ -68,6 +68,12 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     kapt(libs.hilt.compiler)
+    
+    // Room
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    kapt(libs.room.compiler)
+
     implementation("com.google.android.gms:play-services-location:21.0.1")
     implementation(libs.timber)
     implementation(libs.kotlinx.serialization.json)

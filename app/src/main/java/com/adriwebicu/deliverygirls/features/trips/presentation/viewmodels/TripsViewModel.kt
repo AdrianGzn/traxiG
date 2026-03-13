@@ -3,58 +3,59 @@ package com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.DeleteTripUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetAvailableTripsUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.GetMyTripsUseCase
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.TakeTripUseCase
+import com.adriwebicu.deliverygirls.features.trips.domain.usescases.*
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripsUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class TripsViewModel @Inject constructor(
     private val getMyTripsUseCase: GetMyTripsUseCase,
+    private val refreshMyTripsUseCase: RefreshMyTripsUseCase,
     private val deleteTripUseCase: DeleteTripUseCase,
     private val takeTripUseCase: TakeTripUseCase,
     private val getAvailableTripsUseCase: GetAvailableTripsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TripsUIState())
-    val uiState: StateFlow<TripsUIState> = _uiState.asStateFlow()
+    val uiState: StateFlow<TripsUIState> = combine(
+        _uiState,
+        getMyTripsUseCase()
+    ) { state, trips ->
+        state.copy(trips = trips)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = TripsUIState(isLoading = true)
+    )
 
     private val _selectedTripForDelete = MutableStateFlow<Trip?>(null)
     val selectedTripForDelete: StateFlow<Trip?> = _selectedTripForDelete.asStateFlow()
 
     init {
-        loadTrips()
+        refreshTrips()
         loadAvailableTrips()
     }
 
-    fun loadTrips(isRefreshing: Boolean = false) {
+    fun refreshTrips(isRefreshing: Boolean = false) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isLoading = !isRefreshing,
-                isRefreshing = isRefreshing,
-                error = null
-            )
-
-            val result = getMyTripsUseCase()
-            result.onSuccess { trips ->
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    isRefreshing = false,
-                    trips = trips,
+            _uiState.update { 
+                it.copy(
+                    isLoading = !isRefreshing && it.trips.isEmpty(),
+                    isRefreshing = isRefreshing,
                     error = null
                 )
-            }.onFailure { exception ->
-                _uiState.value = _uiState.value.copy(
+            }
+
+            val result = refreshMyTripsUseCase()
+            
+            _uiState.update { 
+                it.copy(
                     isLoading = false,
                     isRefreshing = false,
-                    error = exception.message ?: "Error al cargar los viajes"
+                    error = result.exceptionOrNull()?.message
                 )
             }
         }
@@ -64,14 +65,9 @@ class TripsViewModel @Inject constructor(
         viewModelScope.launch {
             val result = getAvailableTripsUseCase()
             result.onSuccess { trips ->
-                _uiState.value = _uiState.value.copy(
-                    availableTrips = trips,
-                    error = null
-                )
+                _uiState.update { it.copy(availableTrips = trips, error = null) }
             }.onFailure { exception ->
-                _uiState.value = _uiState.value.copy(
-                    error = exception.message ?: "Error al cargar viajes disponibles"
-                )
+                _uiState.update { it.copy(error = exception.message ?: "Error al cargar disponibles") }
             }
         }
     }
@@ -80,12 +76,10 @@ class TripsViewModel @Inject constructor(
         viewModelScope.launch {
             val result = takeTripUseCase(tripId)
             result.onSuccess {
-                loadTrips()
+                refreshTrips(isRefreshing = true)
                 loadAvailableTrips()
             }.onFailure { exception ->
-                _uiState.value = _uiState.value.copy(
-                    error = "Error al tomar el viaje: ${exception.message}"
-                )
+                _uiState.update { it.copy(error = "Error al tomar el viaje: ${exception.message}") }
             }
         }
     }
@@ -94,13 +88,11 @@ class TripsViewModel @Inject constructor(
         viewModelScope.launch {
             val result = deleteTripUseCase(tripId)
             result.onSuccess {
-                loadTrips()
+                refreshTrips(isRefreshing = true)
                 loadAvailableTrips()
                 _selectedTripForDelete.value = null
             }.onFailure { exception ->
-                _uiState.value = _uiState.value.copy(
-                    error = "Error al eliminar: ${exception.message}"
-                )
+                _uiState.update { it.copy(error = "Error al eliminar: ${exception.message}") }
                 _selectedTripForDelete.value = null
             }
         }
@@ -115,12 +107,10 @@ class TripsViewModel @Inject constructor(
     }
 
     fun toggleFilter() {
-        _uiState.value = _uiState.value.copy(
-            isFilterExpanded = !_uiState.value.isFilterExpanded
-        )
+        _uiState.update { it.copy(isFilterExpanded = !it.isFilterExpanded) }
     }
 
     fun clearError() {
-        _uiState.value = _uiState.value.copy(error = null)
+        _uiState.update { it.copy(error = null) }
     }
 }

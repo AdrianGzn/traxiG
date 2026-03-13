@@ -1,6 +1,7 @@
 package com.adriwebicu.deliverygirls.features.trips.di
 
 import com.adriwebicu.deliverygirls.core.network.TripsApi
+import com.adriwebicu.deliverygirls.features.trips.data.datasourses.local.dao.TripDao
 import com.adriwebicu.deliverygirls.features.trips.data.repositories.TripsRepositoryImpl
 import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.*
@@ -16,14 +17,20 @@ object TripModule {
 
     @Provides
     @Singleton
-    fun provideTripRepository(api: TripsApi): TripRepository {
-        return TripsRepositoryImpl(api)
+    fun provideTripRepository(api: TripsApi, dao: TripDao): TripRepository {
+        return TripsRepositoryImpl(api, dao)
     }
 
     @Provides
     @Singleton
     fun provideGetMyTripsUseCase(repository: TripRepository): GetMyTripsUseCase {
         return GetMyTripsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRefreshMyTripsUseCase(repository: TripRepository): RefreshMyTripsUseCase {
+        return RefreshMyTripsUseCase(repository)
     }
 
     @Provides

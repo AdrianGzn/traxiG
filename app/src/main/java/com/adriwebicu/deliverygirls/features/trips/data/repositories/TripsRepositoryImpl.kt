@@ -1,19 +1,32 @@
 package com.adriwebicu.deliverygirls.features.trips.data.repositories
 
 import com.adriwebicu.deliverygirls.core.network.TripsApi
+import com.adriwebicu.deliverygirls.features.trips.data.datasourses.local.dao.TripDao
+import com.adriwebicu.deliverygirls.features.trips.data.datasourses.local.entity.toDomain
+import com.adriwebicu.deliverygirls.features.trips.data.datasourses.local.entity.toEntity
 import com.adriwebicu.deliverygirls.features.trips.data.datasourses.remote.mapper.toDomain
 import com.adriwebicu.deliverygirls.features.trips.data.datasourses.remote.model.PanicAlertDto
 import com.adriwebicu.deliverygirls.features.trips.data.datasourses.remote.model.TripsDto
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class TripsRepositoryImpl(
-    private val api: TripsApi
+    private val api: TripsApi,
+    private val dao: TripDao
 ) : TripRepository {
 
-    override suspend fun getMyTrips(): List<Trip> {
+    override fun getMyTrips(): Flow<List<Trip>> {
+        return dao.getMyTrips().map { entities ->
+            entities.map { it.toDomain() }
+        }
+    }
+
+    override suspend fun refreshMyTrips() {
         val response = api.getMyTrips()
-        return response.map { it.toDomain() }
+        val entities = response.map { it.toDomain().toEntity() }
+        dao.insertTrips(entities)
     }
 
     override suspend fun getTrips(): List<Trip> {
