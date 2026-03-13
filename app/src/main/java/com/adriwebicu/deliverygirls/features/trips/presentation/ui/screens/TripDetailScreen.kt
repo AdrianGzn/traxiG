@@ -1,11 +1,5 @@
 package com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Vibrator
-import android.os.VibrationEffect
-import android.os.Build
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,25 +12,23 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.core.app.ActivityCompat
+import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.PanicViewModel
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModel
-import com.google.android.gms.location.LocationServices
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripDetailScreen(
     viewModel: TripDetailViewModel = hiltViewModel(),
+    panicViewModel: PanicViewModel = hiltViewModel(),
     tripId: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isDriver by viewModel.isDriver.collectAsState()
-    val context = LocalContext.current
 
     LaunchedEffect(tripId) {
         viewModel.loadTrip(tripId)
@@ -56,36 +48,8 @@ fun TripDetailScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
-
-                    if (ActivityCompat.checkSelfPermission(
-                            context,
-                            Manifest.permission.ACCESS_FINE_LOCATION
-                        ) == PackageManager.PERMISSION_GRANTED ||
-                        ActivityCompat.checkSelfPermission(
-                            context,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        ) == PackageManager.PERMISSION_GRANTED
-                    ) {
-                        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-                            location?.let {
-                                viewModel.sendPanicAlert(it.latitude, it.longitude)
-
-                                val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                    vibrator.vibrate(
-                                        VibrationEffect.createOneShot(
-                                            500,
-                                            VibrationEffect.DEFAULT_AMPLITUDE
-                                        )
-                                    )
-                                } else {
-                                    @Suppress("DEPRECATION")
-                                    vibrator.vibrate(500)
-                                }
-                            }
-                        }
-                    }
+                    // HARDWARE: GPS + Vibrador + Sonido al presionar pánico
+                    panicViewModel.sendPanicAlertWithGps()
                 },
                 containerColor = MaterialTheme.colorScheme.error
             ) {
@@ -109,7 +73,8 @@ fun TripDetailScreen(
                 }
 
                 is TripDetailViewModel.TripDetailUiState.Error -> {
-                    val message = (uiState as TripDetailViewModel.TripDetailUiState.Error).message
+                    val message =
+                        (uiState as TripDetailViewModel.TripDetailUiState.Error).message
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -119,7 +84,8 @@ fun TripDetailScreen(
                 }
 
                 is TripDetailViewModel.TripDetailUiState.Success -> {
-                    val trip = (uiState as TripDetailViewModel.TripDetailUiState.Success).trip
+                    val trip =
+                        (uiState as TripDetailViewModel.TripDetailUiState.Success).trip
 
                     Column(
                         modifier = Modifier
@@ -131,7 +97,7 @@ fun TripDetailScreen(
                         TripStatusSection(
                             status = trip.status,
                             enabled = isDriver,
-                            onStatusChange = { newStatus ->
+                            onStatusChange = { newStatus: String ->
                                 viewModel.updateStatus(newStatus)
                             }
                         )

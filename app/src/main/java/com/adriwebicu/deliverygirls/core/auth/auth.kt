@@ -17,11 +17,17 @@ class TokenManager @Inject constructor(
     fun saveToken(token: String) {
         Timber.d("TokenManager - Saving token: $token")
         prefs.edit().putString("access_token", token).apply()
+
+        val savedToken = getToken()
+        Timber.d("TokenManager - Token saved verification: ${savedToken != null}")
+
+        val role = getRoleFromToken()
+        Timber.d("TokenManager - Role from saved token: $role")
     }
 
     fun getToken(): String? {
         val token = prefs.getString("access_token", null)
-        Timber.d("TokenManager - Getting token: $token")
+        Timber.d("TokenManager - Getting token: ${token != null}")
         return token
     }
 
@@ -33,6 +39,7 @@ class TokenManager @Inject constructor(
     fun getRoleFromToken(): String? {
         val token = getToken() ?: return null
         return try {
+            Timber.d("TokenManager - Parsing token for role")
             val parts = token.split(".")
             if (parts.size < 2) {
                 Timber.e("TokenManager - Invalid token format")
@@ -46,8 +53,20 @@ class TokenManager @Inject constructor(
             Timber.d("TokenManager - Token payload: $payload")
 
             val json = JSONObject(payload)
-            val role = json.optString("role", null)
+
+            val role = json.optString("role") ?:
+            json.optString("rol") ?:
+            json.optString("user_role") ?:
+            json.optString("tipo") ?: null
+
             Timber.d("TokenManager - Role from token: $role")
+
+            val keys = json.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                Timber.d("TokenManager - Payload field: $key = ${json.opt(key)}")
+            }
+
             role
         } catch (e: Exception) {
             Timber.e(e, "TokenManager - Error parsing token")

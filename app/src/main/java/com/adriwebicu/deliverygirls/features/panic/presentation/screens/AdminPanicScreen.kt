@@ -13,14 +13,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.PanicViewModel
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AdminPanicScreen(viewModel: PanicViewModel = hiltViewModel()) {
+fun AdminPanicScreen(viewModel: PanicViewModel) {
     val uiState by viewModel.uiState.collectAsState()
     val newAlert by viewModel.newPanicAlert.collectAsState(initial = null)
 

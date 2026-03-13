@@ -1,6 +1,11 @@
 package com.adriwebicu.deliverygirls.ui.lazy
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -20,6 +25,7 @@ import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.Trips
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModel
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModel
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModel
+import timber.log.Timber
 
 @Composable
 fun AppNavigation(
@@ -29,11 +35,39 @@ fun AppNavigation(
     val panicViewModel: PanicViewModel = hiltViewModel()
     val tripsViewModel: TripsViewModel = hiltViewModel()
 
+    val token = tokenManager.getToken()
+    val userRole = if (token != null) tokenManager.getRoleFromToken() else null
+    val isAdmin = userRole == "admin"
+
+    var startDestination by remember { mutableStateOf(Screen.Login.route) }
+
+    LaunchedEffect(Unit) {
+        Timber.d("AppNavigation - Token: $token, Role: $userRole, isAdmin: $isAdmin")
+    }
+
+    LaunchedEffect(isAdmin) {
+        if (isAdmin) {
+            panicViewModel.startObservingAlerts()
+            panicViewModel.loadAllPanics()
+        }
+    }
+
+    LaunchedEffect(token, userRole) {
+        startDestination = when {
+            token == null -> Screen.Login.route
+            isAdmin -> Screen.AdminPanic.route
+            else -> Screen.TripsList.route
+        }
+        Timber.d("AppNavigation - Start destination set to: $startDestination")
+    }
+
     Sidebar(
         navController = navController,
         tokenManager = tokenManager,
         panicViewModel = panicViewModel,
+        isAdmin = isAdmin,
         onLogout = {
+            Timber.d("AppNavigation - Logging out")
             tokenManager.clearToken()
             navController.navigate(Screen.Login.route) {
                 popUpTo(0) { inclusive = true }
@@ -42,18 +76,24 @@ fun AppNavigation(
         content = {
             NavHost(
                 navController = navController,
-                startDestination = if (tokenManager.getToken() != null) {
-                    val role = tokenManager.getRoleFromToken()
-                    if (role == "admin") {
-                        Screen.AdminPanic.route
-                    } else {
-                        Screen.TripsList.route
-                    }
-                } else {
-                    Screen.Login.route
-                }
+                startDestination = startDestination
             ) {
+                composable(Screen.Login.route) {
+                    Timber.d("AppNavigation - LoginScreen")
+                    val viewModel: LoginViewModel = hiltViewModel()
+                    LoginScreen(
+                        viewModel = viewModel,
+                        navController = navController
+                    )
+                }
+
+                composable(Screen.AdminPanic.route) {
+                    Timber.d("AppNavigation - AdminPanicScreen")
+                    AdminPanicScreen(viewModel = panicViewModel)
+                }
+
                 composable(Screen.TripsList.route) {
+                    Timber.d("AppNavigation - TripsScreen")
                     TripsScreen(
                         viewModel = tripsViewModel,
                         onAddTrip = { navController.navigate(Screen.CreateTrip.route) },
@@ -86,18 +126,6 @@ fun AppNavigation(
                         tripId = tripId,
                         onBack = { navController.popBackStack() }
                     )
-                }
-
-                composable(Screen.Login.route) {
-                    val viewModel: LoginViewModel = hiltViewModel()
-                    LoginScreen(
-                        viewModel = viewModel,
-                        navController = navController
-                    )
-                }
-
-                composable(Screen.AdminPanic.route) {
-                    AdminPanicScreen(viewModel = panicViewModel)
                 }
             }
         }
