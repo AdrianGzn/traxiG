@@ -32,11 +32,6 @@ fun TripsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val selectedTripForDelete by viewModel.selectedTripForDelete.collectAsState()
 
-    LaunchedEffect(Unit) {
-        viewModel.loadTrips()
-        viewModel.loadAvailableTrips()
-    }
-
     TripsScreenContent(
         uiState = uiState,
         selectedTripForDelete = selectedTripForDelete,
@@ -49,7 +44,7 @@ fun TripsScreen(
         },
         onCancelDelete = viewModel::clearSelectedTrip,
         onRefresh = {
-            viewModel.loadTrips(isRefreshing = true)
+            viewModel.refreshTrips(isRefreshing = true)
             viewModel.loadAvailableTrips()
         },
         onClearError = viewModel::clearError,
@@ -148,7 +143,7 @@ fun TripsScreenContent(
             }
 
             when {
-                uiState.isLoading && !uiState.isRefreshing -> {
+                uiState.isLoading && !uiState.isRefreshing && uiState.trips.isEmpty() -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
