@@ -2,6 +2,8 @@ package com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.adriwebicu.deliverygirls.core.hardware.domain.SoundManager
+import com.adriwebicu.deliverygirls.core.hardware.domain.VibratorManager
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.CreateTripUseCase
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.GetCurrentUserUseCase
@@ -10,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
@@ -17,7 +20,9 @@ import javax.inject.Inject
 @HiltViewModel
 class CreateTripViewModel @Inject constructor(
     private val createTripUseCase: CreateTripUseCase,
-    private val getCurrentUserUseCase: GetCurrentUserUseCase
+    private val getCurrentUserUseCase: GetCurrentUserUseCase,
+    private val vibratorManager: VibratorManager,
+    private val soundManager: SoundManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<CreateTripUiState>(CreateTripUiState.Idle)
@@ -41,11 +46,11 @@ class CreateTripViewModel @Inject constructor(
             val trip = Trip(
                 id = 0,
                 pickup_location = tripData.pickupLocation,
-                pickup_latitude = 0.00,
-                pickup_longitude = 0.00,
+                pickup_latitude = tripData.pickupLatitude,
+                pickup_longitude = tripData.pickupLongitude,
                 dropoff_location = tripData.dropoffLocation,
-                dropoff_latitude = 0.00,
-                dropoff_longitude = 0.00,
+                dropoff_latitude = tripData.dropoffLatitude,
+                dropoff_longitude = tripData.dropoffLongitude,
                 notes = tripData.notes,
                 passenger_id = currentUser.id,
                 driver_id = null,
@@ -64,11 +69,27 @@ class CreateTripViewModel @Inject constructor(
             val result = createTripUseCase(trip)
 
             _uiState.value = if (result.isSuccess) {
+                // Reproducir sonido y vibrar al crear el viaje exitosamente
+                playSuccessNotification()
                 _snackbarMessage.value = "Viaje creado exitosamente"
                 CreateTripUiState.Success(result.getOrNull() ?: trip)
             } else {
                 CreateTripUiState.Error(result.exceptionOrNull()?.message ?: "Error al crear el viaje")
             }
+        }
+    }
+
+    private fun playSuccessNotification() {
+        try {
+            // Vibrar: patrón corto de éxito
+            vibratorManager.vibratePattern(longArrayOf(0, 200, 100, 300))
+
+            // Reproducir sonido de notificación
+            soundManager.playAlertSound()
+
+            Timber.d("CreateTripViewModel - Success notification played")
+        } catch (e: Exception) {
+            Timber.e(e, "CreateTripViewModel - Error playing notification")
         }
     }
 

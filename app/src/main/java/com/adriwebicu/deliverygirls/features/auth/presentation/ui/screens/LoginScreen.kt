@@ -31,19 +31,26 @@ fun LoginScreen(
     }
 
     LaunchedEffect(state) {
-        if (state is LoginUIState.Success) {
-            val successState = state as LoginUIState.Success
-            Timber.d("LoginScreen - Login successful, role: ${successState.role}")
+        when (state) {
+            is LoginUIState.Success -> {
+                val successState = state as LoginUIState.Success
+                Timber.d("LoginScreen - Login successful, role: ${successState.role}")
 
-            val destination = if (successState.role == "admin") {
-                Screen.AdminPanic.route
-            } else {
-                Screen.TripsList.route
-            }
+                val destination = if (successState.role == "admin") {
+                    Screen.AdminPanic.route
+                } else {
+                    Screen.TripsList.route
+                }
 
-            navController.navigate(destination) {
-                popUpTo(Screen.Login.route) { inclusive = true }
+                navController.navigate(destination) {
+                    popUpTo(Screen.Login.route) { inclusive = true }
+                    launchSingleTop = true
+                }
             }
+            is LoginUIState.Error -> {
+                Timber.e("LoginScreen - Login error: ${(state as LoginUIState.Error).message}")
+            }
+            else -> {}
         }
     }
 
@@ -70,7 +77,8 @@ fun LoginScreen(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
-                enabled = state !is LoginUIState.Loading
+                enabled = state !is LoginUIState.Loading,
+                isError = state is LoginUIState.Error
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -83,7 +91,8 @@ fun LoginScreen(
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
-                enabled = state !is LoginUIState.Loading
+                enabled = state !is LoginUIState.Loading,
+                isError = state is LoginUIState.Error
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -106,11 +115,19 @@ fun LoginScreen(
                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
                 }
                 is LoginUIState.Error -> {
-                    Text(
-                        text = (state as LoginUIState.Error).message,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = (state as LoginUIState.Error).message,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
                 }
                 else -> {}
             }

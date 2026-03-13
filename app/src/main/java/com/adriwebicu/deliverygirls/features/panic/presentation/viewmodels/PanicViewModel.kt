@@ -3,6 +3,9 @@ package com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adriwebicu.deliverygirls.core.auth.TokenManager
+import com.adriwebicu.deliverygirls.core.hardware.domain.GpsManager
+import com.adriwebicu.deliverygirls.core.hardware.domain.SoundManager
+import com.adriwebicu.deliverygirls.core.hardware.domain.VibratorManager
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
 import com.adriwebicu.deliverygirls.features.panic.domain.usecases.CreatePanicAlertUseCase
 import com.adriwebicu.deliverygirls.features.panic.domain.usecases.GetAllPanicsUseCase
@@ -30,7 +33,10 @@ class PanicViewModel @Inject constructor(
     private val getMyPanicsUseCase: GetMyPanicsUseCase,
     private val updatePanicStatusUseCase: UpdatePanicStatusUseCase,
     private val observePanicAlertsUseCase: ObservePanicAlertsUseCase,
-    private val tokenManager: TokenManager
+    private val tokenManager: TokenManager,
+    private val gpsManager: GpsManager,
+    private val vibratorManager: VibratorManager,
+    private val soundManager: SoundManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PanicUIState())
@@ -43,22 +49,29 @@ class PanicViewModel @Inject constructor(
     val newPanicAlert = _newPanicAlert.asSharedFlow()
 
     private var observeJob: kotlinx.coroutines.Job? = null
+    private var lastAlertId: Int? = null
 
     init {
-        checkUserRoleAndObserve()
-    }
-
-    private fun checkUserRoleAndObserve() {
-        val role = tokenManager.getRoleFromToken()
-        if (role == "admin") {
-            startObservingAlerts()
-        }
+        Timber.d("PanicViewModel initialized")
     }
 
     fun startObservingAlerts() {
+        Timber.d("PanicViewModel - Starting to observe alerts")
         observeJob?.cancel()
         observeJob = observePanicAlertsUseCase()
             .onEach { alert ->
+                Timber.d("PanicViewModel - New alert received: ${alert.id}")
+
+                if (lastAlertId != alert.id) {
+                    lastAlertId = alert.id
+                    vibratorManager.vibratePattern(longArrayOf(0, 300, 200, 300))
+                    soundManager.playAlertSound()
+                    viewModelScope.launch {
+                        kotlinx.coroutines.delay(2000)
+                        soundManager.stopSound()
+                    }
+                }
+
                 _newPanicAlert.emit(alert)
                 _uiState.update { currentState ->
                     val updatedList = currentState.myPanics.toMutableList()
@@ -73,14 +86,15 @@ class PanicViewModel @Inject constructor(
                         lastPanicAlert = alert
                     )
                 }
-                Timber.d("New panic alert received: ${alert.id}")
             }
             .launchIn(viewModelScope)
     }
 
     fun stopObservingAlerts() {
+        Timber.d("PanicViewModel - Stopping observation")
         observeJob?.cancel()
         observeJob = null
+        soundManager.stopSound()
     }
 
     fun showPanicConfirmation() {
@@ -106,19 +120,12 @@ class PanicViewModel @Inject constructor(
                     }
                 }.onFailure { exception ->
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = exception.message ?: "Error al cargar alertas"
-                        )
+                        it.copy(isLoading = false, error = exception.message ?: "Error al cargar alertas")
                     }
                 }
             } catch (e: Exception) {
-                Timber.e(e, "Error loading panics")
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Error al cargar alertas"
-                    )
+                    it.copy(isLoading = false, error = e.message ?: "Error al cargar alertas")
                 }
             }
         }
@@ -139,19 +146,12 @@ class PanicViewModel @Inject constructor(
                     }
                 }.onFailure { exception ->
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = exception.message ?: "Error al cargar mis alertas"
-                        )
+                        it.copy(isLoading = false, error = exception.message ?: "Error al cargar mis alertas")
                     }
                 }
             } catch (e: Exception) {
-                Timber.e(e, "Error loading my panics")
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Error al cargar mis alertas"
-                    )
+                    it.copy(isLoading = false, error = e.message ?: "Error al cargar mis alertas")
                 }
             }
         }
@@ -173,12 +173,15 @@ class PanicViewModel @Inject constructor(
                     passengerLongitude = passengerLongitude
                 )
                 result.onSuccess { alert ->
+                    vibratorManager.vibratePattern(longArrayOf(0, 300, 200, 300))
+                    soundManager.playAlertSound()
+                    viewModelScope.launch {
+                        kotlinx.coroutines.delay(2000)
+                        soundManager.stopSound()
+                    }
+
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            lastPanicAlert = alert,
-                            error = null
-                        )
+                        it.copy(isLoading = false, lastPanicAlert = alert, error = null)
                     }
                     val role = tokenManager.getRoleFromToken()
                     if (role == "driver" || role == "passenger") {
@@ -186,21 +189,41 @@ class PanicViewModel @Inject constructor(
                     }
                 }.onFailure { exception ->
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = exception.message ?: "Error al enviar alerta"
-                        )
+                        it.copy(isLoading = false, error = exception.message ?: "Error al enviar alerta")
                     }
                 }
             } catch (e: Exception) {
-                Timber.e(e, "Error sending panic alert")
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Error al enviar alerta"
-                    )
+                    it.copy(isLoading = false, error = e.message ?: "Error al enviar alerta")
                 }
             }
+        }
+    }
+
+    fun sendPanicAlertWithGps() {
+        viewModelScope.launch {
+            Timber.d("PanicViewModel - Sending panic with GPS")
+            _uiState.update { it.copy(isLoading = true, error = null) }
+
+            val location = gpsManager.getCurrentLocation()
+
+            if (location == null) {
+                Timber.w("PanicViewModel - Could not get GPS location")
+                _uiState.update {
+                    it.copy(isLoading = false, error = "No se pudo obtener la ubicación GPS")
+                }
+                return@launch
+            }
+
+            val (latitude, longitude) = location
+            Timber.d("PanicViewModel - GPS location: $latitude, $longitude")
+
+            sendPanicAlert(
+                driverLatitude = latitude,
+                driverLongitude = longitude,
+                passengerLatitude = latitude,
+                passengerLongitude = longitude
+            )
         }
     }
 
@@ -222,19 +245,12 @@ class PanicViewModel @Inject constructor(
                     }
                 }.onFailure { exception ->
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = exception.message ?: "Error al actualizar estado"
-                        )
+                        it.copy(isLoading = false, error = exception.message ?: "Error al actualizar estado")
                     }
                 }
             } catch (e: Exception) {
-                Timber.e(e, "Error updating panic status")
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Error al actualizar estado"
-                    )
+                    it.copy(isLoading = false, error = e.message ?: "Error al actualizar estado")
                 }
             }
         }
@@ -245,7 +261,9 @@ class PanicViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        Timber.d("PanicViewModel - onCleared")
         super.onCleared()
         stopObservingAlerts()
+        soundManager.stopSound()
     }
 }

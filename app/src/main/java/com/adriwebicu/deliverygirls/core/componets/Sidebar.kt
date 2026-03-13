@@ -7,7 +7,6 @@ import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,6 +18,7 @@ import com.adriwebicu.deliverygirls.core.auth.TokenManager
 import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.PanicViewModel
 import com.adriwebicu.deliverygirls.ui.lazy.Screen
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,16 +26,29 @@ fun Sidebar(
     navController: NavHostController,
     tokenManager: TokenManager,
     panicViewModel: PanicViewModel,
+    isAdmin: Boolean,
     onLogout: () -> Unit,
     content: @Composable () -> Unit
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var showPanicDialog by remember { mutableStateOf(false) }
+    var isSendingPanic by remember { mutableStateOf(false) }
 
-    // Obtener el rol del usuario
-    val userRole = remember { tokenManager.getRoleFromToken() }
-    val isAdmin = userRole == "admin"
+    val currentRoute = navController.currentDestination?.route
+    val uiState by panicViewModel.uiState.collectAsState()
+
+    LaunchedEffect(isAdmin, currentRoute) {
+        Timber.d("Sidebar - isAdmin: $isAdmin, route: $currentRoute")
+    }
+
+    LaunchedEffect(uiState.error) {
+        if (uiState.error != null) isSendingPanic = false
+    }
+
+    LaunchedEffect(uiState.lastPanicAlert) {
+        if (uiState.lastPanicAlert != null) isSendingPanic = false
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -50,37 +63,26 @@ fun Sidebar(
                     NavigationDrawerItem(
                         icon = { Icon(Icons.Default.Home, contentDescription = null) },
                         label = { Text("Panel de Pánicos") },
-                        selected = navController.currentBackStackEntry?.destination?.route == Screen.AdminPanic.route,
+                        selected = currentRoute == Screen.AdminPanic.route,
                         onClick = {
                             scope.launch { drawerState.close() }
                             navController.navigate(Screen.AdminPanic.route) {
-                                popUpTo(Screen.AdminPanic.route) { inclusive = true }
+                                launchSingleTop = true
+                                restoreState = true
                             }
                         },
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
-
-                    // Opción adicional para admin (opcional)
-                    NavigationDrawerItem(
-                        icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                        label = { Text("Configuración") },
-                        selected = false,
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            // Navegar a configuración si existe
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp)
-                    )
                 } else {
-                    // Opciones para pasajera/conductora
                     NavigationDrawerItem(
                         icon = { Icon(Icons.Default.Home, contentDescription = null) },
                         label = { Text("Mis Viajes") },
-                        selected = navController.currentBackStackEntry?.destination?.route == Screen.TripsList.route,
+                        selected = currentRoute == Screen.TripsList.route,
                         onClick = {
                             scope.launch { drawerState.close() }
                             navController.navigate(Screen.TripsList.route) {
-                                popUpTo(Screen.TripsList.route) { inclusive = true }
+                                launchSingleTop = true
+                                restoreState = true
                             }
                         },
                         modifier = Modifier.padding(horizontal = 12.dp)
@@ -100,7 +102,6 @@ fun Sidebar(
 
                 Divider(modifier = Modifier.padding(vertical = 8.dp))
 
-                // Opción común para ambos roles: Cerrar Sesión
                 NavigationDrawerItem(
                     icon = { Icon(Icons.Default.ExitToApp, contentDescription = null) },
                     label = { Text("Cerrar Sesión") },
@@ -117,16 +118,21 @@ fun Sidebar(
         content = {
             Scaffold(
                 topBar = {
-                    if (navController.currentBackStackEntry?.destination?.route != Screen.Login.route) {
+                    if (currentRoute != Screen.Login.route) {
                         TopAppBar(
                             title = {
                                 Text(
-                                    if (isAdmin) "Panel de Administración"
-                                    else "Delivery Girls"
+                                    when {
+                                        isAdmin && currentRoute == Screen.AdminPanic.route -> "Panel de Pánicos"
+                                        isAdmin -> "Panel de Administración"
+                                        else -> "Delivery Girls"
+                                    }
                                 )
                             },
                             navigationIcon = {
-                                IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                IconButton(
+                                    onClick = { scope.launch { drawerState.open() } }
+                                ) {
                                     Icon(Icons.Default.Menu, contentDescription = "Menú")
                                 }
                             }
@@ -134,9 +140,7 @@ fun Sidebar(
                     }
                 }
             ) { paddingValues ->
-                Box(
-                    modifier = Modifier.padding(paddingValues)
-                ) {
+                Box(modifier = Modifier.padding(paddingValues)) {
                     content()
                 }
             }
@@ -146,30 +150,45 @@ fun Sidebar(
     if (showPanicDialog) {
         AlertDialog(
             onDismissRequest = { showPanicDialog = false },
-            title = {
-                Text(
-                    text = "Botón de Pánico",
-                    fontWeight = FontWeight.Bold
-                )
-            },
+            title = { Text("Botón de Pánico", fontWeight = FontWeight.Bold) },
             text = {
-                Text("¿Estás segura de que quieres activar el botón de pánico? Se notificará a la administradora con tu ubicación actual.")
+                Column {
+                    Text("¿Estás segura de que quieres activar el botón de pánico?")
+                    Text("Se notificará a la administradora con tu ubicación actual.")
+                    if (isSendingPanic) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    }
+                    if (uiState.error != null && isSendingPanic) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Error: ${uiState.error}",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
             },
             confirmButton = {
                 TextButton(
                     onClick = {
                         showPanicDialog = false
-                        panicViewModel.showPanicConfirmation()
+                        isSendingPanic = true
+                        panicViewModel.sendPanicAlertWithGps()
                     },
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
-                    )
+                    ),
+                    enabled = !isSendingPanic
                 ) {
                     Text("ACTIVAR")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showPanicDialog = false }) {
+                TextButton(
+                    onClick = { showPanicDialog = false },
+                    enabled = !isSendingPanic
+                ) {
                     Text("CANCELAR")
                 }
             }
