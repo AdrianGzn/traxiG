@@ -11,8 +11,9 @@ import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-class TripsRepositoryImpl(
+class TripsRepositoryImpl @Inject constructor(
     private val api: TripsApi,
     private val dao: TripDao
 ) : TripRepository {

@@ -1,8 +1,5 @@
 package com.adriwebicu.deliverygirls.features.trips.di
 
-import com.adriwebicu.deliverygirls.core.network.TripsApi
-import com.adriwebicu.deliverygirls.features.trips.data.datasourses.local.dao.TripDao
-import com.adriwebicu.deliverygirls.features.trips.data.repositories.TripsRepositoryImpl
 import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
 import com.adriwebicu.deliverygirls.features.trips.domain.usescases.*
 import dagger.Module
@@ -15,11 +12,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object TripModule {
 
-    @Provides
-    @Singleton
-    fun provideTripRepository(api: TripsApi, dao: TripDao): TripRepository {
-        return TripsRepositoryImpl(api, dao)
-    }
+    // Se eliminó provideTripRepository porque ya existe en RepositoryModule.kt
 
     @Provides
     @Singleton

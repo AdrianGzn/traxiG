@@ -3,16 +3,23 @@ package com.adriwebicu.deliverygirls.features.panic.presentation.screens
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.PanicViewModel
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
 import kotlinx.coroutines.delay
@@ -47,15 +54,12 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                 showNewAlertDialog = false
                 currentNewAlert = null
             },
-            icon = { Icon(Icons.Default.Notifications, contentDescription = null) },
-            title = { Text("¡NUEVA ALERTA DE PÁNICO!") },
+            icon = { Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text("¡EMERGENCIA DETECTADA!", fontWeight = FontWeight.ExtraBold) },
             text = {
                 Column {
-                    Text("ID: ${currentNewAlert!!.id}")
-                    Text("Fecha: ${currentNewAlert!!.date}")
-                    Text("Conductora: ${currentNewAlert!!.driverName ?: "N/A"}")
+                    Text("Conductora: ${currentNewAlert!!.driverName ?: "N/A"}", fontWeight = FontWeight.Bold)
                     Text("Pasajera: ${currentNewAlert!!.passengerName ?: "N/A"}")
-                    Text("Estado: ${currentNewAlert!!.status}")
                 }
             },
             confirmButton = {
@@ -63,9 +67,10 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                     onClick = {
                         showNewAlertDialog = false
                         currentNewAlert = null
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("OK")
+                    Text("VER DETALLES")
                 }
             }
         )
@@ -73,68 +78,60 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Alertas de Pánico") },
-                actions = {
-                    if (newAlert != null) {
-                        Badge(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            content = { Text("NUEVA") }
-                        )
-                    }
-                }
+            CenterAlignedTopAppBar(
+                title = { 
+                    Text(
+                        "Panel de Emergencias", 
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.5.sp
+                    ) 
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.secondary
+                )
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { viewModel.loadAllPanics() },
-                containerColor = MaterialTheme.colorScheme.primary
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = Color.Black,
+                shape = CircleShape
             ) {
-                Text("Recargar")
+                Icon(Icons.Default.Refresh, contentDescription = "Recargar")
             }
         }
     ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
                 .padding(padding)
         ) {
             when {
                 uiState.isLoading && uiState.myPanics.isEmpty() -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-                uiState.error != null -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Error: ${uiState.error}", color = MaterialTheme.colorScheme.error)
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(onClick = { viewModel.loadAllPanics() }) {
-                                Text("Reintentar")
-                            }
-                        }
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
                     }
                 }
                 uiState.myPanics.isEmpty() -> {
-                    Box(
+                    Column(
                         modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("No hay alertas de pánico")
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(64.dp))
+                        Spacer(Modifier.height(16.dp))
+                        Text("Todo bajo control", style = MaterialTheme.typography.titleMedium)
+                        Text("No hay alertas activas en este momento", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(
                             items = uiState.myPanics.sortedByDescending { it.id },
@@ -159,6 +156,8 @@ fun PanicCard(
     isNew: Boolean,
     onResolve: () -> Unit
 ) {
+    val isPending = panic.status.lowercase() == "pendiente"
+    
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -168,122 +167,123 @@ fun PanicCard(
                     stiffness = Spring.StiffnessLow
                 )
             ),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isNew)
-                MaterialTheme.colorScheme.errorContainer
-            else if (panic.status == "pendiente")
-                MaterialTheme.colorScheme.secondaryContainer
-            else
-                MaterialTheme.colorScheme.surfaceVariant
+            containerColor = MaterialTheme.colorScheme.surface,
         ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = if (isNew) 8.dp else 2.dp
-        )
+        border = if (isPending) BorderStroke(2.dp, MaterialTheme.colorScheme.secondary) else null,
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isPending) 8.dp else 2.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Alerta #${panic.id}",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                if (isNew) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .background(
+                                if (isPending) MaterialTheme.colorScheme.secondary else Color.Gray,
+                                CircleShape
+                            )
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "ALERTA #${panic.id}",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black),
+                        color = if (isPending) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                
+                if (isPending) {
                     Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.secondary,
+                        shape = CircleShape
                     ) {
                         Text(
-                            text = "NUEVA",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onError
+                            "ACTIVA", 
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp), 
+                            color = Color.Black,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
                         )
                     }
                 }
             }
 
-            Text(
-                text = "Fecha: ${panic.date}",
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Spacer(modifier = Modifier.height(16.dp))
 
+            // Información de personas
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                UserDetailItem(icon = Icons.Default.Person, label = "Conductora", name = panic.driverName ?: "Desconocida")
+                UserDetailItem(icon = Icons.Default.PersonOutline, label = "Pasajera", name = panic.passengerName ?: "Desconocida")
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Estado chip
             Surface(
-                modifier = Modifier.padding(vertical = 8.dp),
-                shape = MaterialTheme.shapes.small,
-                color = if (panic.status == "pendiente")
-                    MaterialTheme.colorScheme.error
-                else MaterialTheme.colorScheme.primary
+                color = if (isPending) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = "Estado: ${panic.status.uppercase()}",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    text = "ESTADO: ${panic.status.uppercase()}",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = if (isPending) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            Divider(modifier = Modifier.padding(vertical = 8.dp))
-
-            Text(
-                text = "CONDUCTORA",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = "Nombre: ${panic.driverName ?: "N/A"}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                text = "Teléfono: ${panic.driverPhone ?: "N/A"}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                text = "Email: ${panic.driverEmail ?: "N/A"}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                text = "Ubicación: ${panic.driverLatitude}, ${panic.driverLongitude}",
-                style = MaterialTheme.typography.bodyMedium
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 16.dp), 
+                thickness = 0.5.dp, 
+                color = MaterialTheme.colorScheme.outlineVariant
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            // Ubicación
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Default.LocationOn, 
+                    contentDescription = null, 
+                    modifier = Modifier.size(16.dp), 
+                    tint = MaterialTheme.colorScheme.secondary
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "${panic.driverLatitude}, ${panic.driverLongitude}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-            Text(
-                text = "PASAJERA",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary
-            )
-            Text(
-                text = "Nombre: ${panic.passengerName ?: "N/A"}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                text = "Teléfono: ${panic.passengerPhone ?: "N/A"}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                text = "Email: ${panic.passengerEmail ?: "N/A"}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                text = "Ubicación: ${panic.passengerLatitude}, ${panic.passengerLongitude}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            if (panic.status == "pendiente") {
-                Spacer(modifier = Modifier.height(16.dp))
+            if (isPending) {
+                Spacer(modifier = Modifier.height(20.dp))
                 Button(
                     onClick = onResolve,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    )
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = Color.Black
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    contentPadding = PaddingValues(14.dp)
                 ) {
-                    Text("Marcar como resuelta")
+                    Text("Marcar como Resuelta", fontWeight = FontWeight.ExtraBold)
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun UserDetailItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, name: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
         }
     }
 }
