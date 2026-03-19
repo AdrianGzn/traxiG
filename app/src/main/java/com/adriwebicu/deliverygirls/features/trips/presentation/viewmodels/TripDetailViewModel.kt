@@ -1,5 +1,6 @@
 package com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adriwebicu.deliverygirls.features.trips.data.datasourses.remote.model.PanicAlertDto
@@ -37,30 +38,43 @@ class TripDetailViewModel @Inject constructor(
 
     fun loadTrip(tripId: String) {
         viewModelScope.launch {
+            Log.d("TripDetailViewModel", "Cargando viaje con ID: $tripId")
             _uiState.value = TripDetailUiState.Loading
 
-            val tripResult = getTripByIdUseCase(tripId)
-            val userResult = getCurrentUserUseCase()
+            try {
+                val tripResult = getTripByIdUseCase(tripId)
+                val userResult = getCurrentUserUseCase()
 
-            if (tripResult.isFailure) {
-                _uiState.value = TripDetailUiState.Error("Error cargando información del viaje")
-                return@launch
+                if (tripResult.isFailure) {
+                    val exception = tripResult.exceptionOrNull()
+                    Log.e("TripDetailViewModel", "Error cargando viaje", exception)
+                    _uiState.value = TripDetailUiState.Error("Error cargando información del viaje: ${exception?.message}")
+                    return@launch
+                }
+
+                if (userResult.isFailure) {
+                    val exception = userResult.exceptionOrNull()
+                    Log.e("TripDetailViewModel", "Error obteniendo usuario", exception)
+                    _uiState.value = TripDetailUiState.Error("Error obteniendo información del usuario: ${exception?.message}")
+                    return@launch
+                }
+
+                val trip = tripResult.getOrNull()!!
+                val user = userResult.getOrNull()!!
+
+                Log.d("TripDetailViewModel", "Viaje cargado: ID=${trip.id}, estado=${trip.status}")
+                Log.d("TripDetailViewModel", "Usuario: rol=${user.role}, id=${user.id}")
+
+                currentTrip = trip
+                currentTripId = trip.id
+
+                _isDriver.value = user.role == UserRole.driver && trip.driver_id == user.id
+
+                _uiState.value = TripDetailUiState.Success(trip)
+            } catch (e: Exception) {
+                Log.e("TripDetailViewModel", "Excepción inesperada", e)
+                _uiState.value = TripDetailUiState.Error("Error inesperado: ${e.message}")
             }
-
-            if (userResult.isFailure) {
-                _uiState.value = TripDetailUiState.Error("Error obteniendo información del usuario")
-                return@launch
-            }
-
-            val trip = tripResult.getOrNull()!!
-            val user = userResult.getOrNull()!!
-
-            currentTrip = trip
-            currentTripId = trip.id
-
-            _isDriver.value = user.role == UserRole.driver && trip.driver_id == user.id
-
-            _uiState.value = TripDetailUiState.Success(trip)
         }
     }
 

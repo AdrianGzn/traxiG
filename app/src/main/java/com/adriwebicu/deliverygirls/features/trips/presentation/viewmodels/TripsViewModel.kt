@@ -20,11 +20,18 @@ class TripsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TripsUIState())
+
+    private val _availableTrips = MutableStateFlow<List<Trip>>(emptyList())
+
     val uiState: StateFlow<TripsUIState> = combine(
         _uiState,
-        getMyTripsUseCase()
-    ) { state, trips ->
-        state.copy(trips = trips)
+        getMyTripsUseCase(),
+        _availableTrips
+    ) { state, myTrips, availableTrips ->
+        state.copy(
+            trips = myTrips,
+            availableTrips = availableTrips
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -41,7 +48,7 @@ class TripsViewModel @Inject constructor(
 
     fun refreshTrips(isRefreshing: Boolean = false) {
         viewModelScope.launch {
-            _uiState.update { 
+            _uiState.update {
                 it.copy(
                     isLoading = !isRefreshing && it.trips.isEmpty(),
                     isRefreshing = isRefreshing,
@@ -50,8 +57,8 @@ class TripsViewModel @Inject constructor(
             }
 
             val result = refreshMyTripsUseCase()
-            
-            _uiState.update { 
+
+            _uiState.update {
                 it.copy(
                     isLoading = false,
                     isRefreshing = false,
@@ -65,7 +72,9 @@ class TripsViewModel @Inject constructor(
         viewModelScope.launch {
             val result = getAvailableTripsUseCase()
             result.onSuccess { trips ->
-                _uiState.update { it.copy(availableTrips = trips, error = null) }
+                _availableTrips.value = trips
+                _uiState.update { it.copy(error = null) }
+                println("📱 Viajes disponibles cargados: ${trips.size}")
             }.onFailure { exception ->
                 _uiState.update { it.copy(error = exception.message ?: "Error al cargar disponibles") }
             }
