@@ -1,24 +1,24 @@
-package com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.mapper
+package com.adriwebicu.deliverygirls.features.panic.data.mappers
 
 import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicResponseDto
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
 
-fun PanicResponseDto.toDomain(): PanicAlert {
+fun PanicResponseDto.toPanicAlert(): PanicAlert {
     return PanicAlert(
-        id = this.id,
-        date = this.date,
-        status = this.status,
-        driverId = this.driver_id,
-        driverLatitude = this.driver_latitude,
-        driverLongitude = this.driver_longitude,
-        driverEmail = this.driver_email,
-        driverPhone = this.driver_phone,
-        driverName = this.driver_name,
-        passengerId = this.passenger_id,
-        passengerLatitude = this.passenger_latitude,
-        passengerLongitude = this.passenger_longitude,
-        passengerEmail = this.passenger_email,
-        passengerPhone = this.passenger_phone,
-        passengerName = this.passenger_name
+        id = id,
+        date = date,
+        status = status,
+        driverId = driver_id,
+        driverLatitude = driver_latitude,
+        driverLongitude = driver_longitude,
+        driverEmail = driver_email,
+        driverPhone = driver_phone,
+        driverName = driver_name,
+        passengerId = passenger_id,
+        passengerLatitude = passenger_latitude,
+        passengerLongitude = passenger_longitude,
+        passengerEmail = passenger_email,
+        passengerPhone = passenger_phone,
+        passengerName = passenger_name
     )
 }

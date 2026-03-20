@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.PanicViewModel
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
 import kotlinx.coroutines.delay
+import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,12 +35,14 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
     var currentNewAlert by remember { mutableStateOf<PanicAlert?>(null) }
 
     LaunchedEffect(Unit) {
+        Timber.d("AdminPanicScreen - Initializing, loading all panics and starting SSE")
         viewModel.loadAllPanics()
         viewModel.startObservingAlerts()
     }
 
     LaunchedEffect(newAlert) {
         if (newAlert != null) {
+            Timber.d("AdminPanicScreen - New alert detected: ID=${newAlert!!.id}")
             currentNewAlert = newAlert
             showNewAlertDialog = true
             delay(5000)
@@ -60,6 +63,7 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                 Column {
                     Text("Conductora: ${currentNewAlert!!.driverName ?: "N/A"}", fontWeight = FontWeight.Bold)
                     Text("Pasajera: ${currentNewAlert!!.passengerName ?: "N/A"}")
+                    Text("Ubicación: ${currentNewAlert!!.driverLatitude}, ${currentNewAlert!!.driverLongitude}", fontSize = 12.sp)
                 }
             },
             confirmButton = {
@@ -79,12 +83,12 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { 
+                title = {
                     Text(
-                        "Panel de Emergencias", 
+                        "Panel de Emergencias",
                         fontWeight = FontWeight.Black,
                         letterSpacing = 0.5.sp
-                    ) 
+                    )
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -94,7 +98,10 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { viewModel.loadAllPanics() },
+                onClick = {
+                    Timber.d("AdminPanicScreen - Refresh button clicked")
+                    viewModel.loadAllPanics()
+                },
                 containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = Color.Black,
                 shape = CircleShape
@@ -110,12 +117,14 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                 .padding(padding)
         ) {
             when {
-                uiState.isLoading && uiState.myPanics.isEmpty() -> {
+                uiState.isLoading && uiState.allPanics.isEmpty() -> {
+                    Timber.d("AdminPanicScreen - Loading state, no panics yet")
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
                     }
                 }
-                uiState.myPanics.isEmpty() -> {
+                uiState.allPanics.isEmpty() -> {
+                    Timber.d("AdminPanicScreen - No panics to display")
                     Column(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.Center,
@@ -128,19 +137,23 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                     }
                 }
                 else -> {
+                    Timber.d("AdminPanicScreen - Displaying ${uiState.allPanics.size} panics")
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(
-                            items = uiState.myPanics.sortedByDescending { it.id },
+                            items = uiState.allPanics.sortedByDescending { it.id },
                             key = { it.id }
                         ) { panic ->
                             PanicCard(
                                 panic = panic,
                                 isNew = panic.id == newAlert?.id,
-                                onResolve = { viewModel.updatePanicStatus(panic.id, "resuelta") }
+                                onResolve = {
+                                    Timber.d("AdminPanicScreen - Resolving panic ID: ${panic.id}")
+                                    viewModel.updatePanicStatus(panic.id, "resuelta")
+                                }
                             )
                         }
                     }
@@ -157,7 +170,7 @@ fun PanicCard(
     onResolve: () -> Unit
 ) {
     val isPending = panic.status.lowercase() == "pendiente"
-    
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -196,15 +209,15 @@ fun PanicCard(
                         color = if (isPending) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                
+
                 if (isPending) {
                     Surface(
                         color = MaterialTheme.colorScheme.secondary,
                         shape = CircleShape
                     ) {
                         Text(
-                            "ACTIVA", 
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp), 
+                            "ACTIVA",
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                             color = Color.Black,
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
                         )
@@ -214,15 +227,25 @@ fun PanicCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Información de personas
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                UserDetailItem(icon = Icons.Default.Person, label = "Conductora", name = panic.driverName ?: "Desconocida")
-                UserDetailItem(icon = Icons.Default.PersonOutline, label = "Pasajera", name = panic.passengerName ?: "Desconocida")
+                UserDetailItem(
+                    icon = Icons.Default.Person,
+                    label = "Conductora",
+                    name = panic.driverName ?: "Desconocida",
+                    email = panic.driverEmail,
+                    phone = panic.driverPhone
+                )
+                UserDetailItem(
+                    icon = Icons.Default.PersonOutline,
+                    label = "Pasajera",
+                    name = panic.passengerName ?: "Desconocida",
+                    email = panic.passengerEmail,
+                    phone = panic.passengerPhone
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Estado chip
             Surface(
                 color = if (isPending) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(12.dp)
@@ -236,17 +259,16 @@ fun PanicCard(
             }
 
             HorizontalDivider(
-                modifier = Modifier.padding(vertical = 16.dp), 
-                thickness = 0.5.dp, 
+                modifier = Modifier.padding(vertical = 16.dp),
+                thickness = 0.5.dp,
                 color = MaterialTheme.colorScheme.outlineVariant
             )
 
-            // Ubicación
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Default.LocationOn, 
-                    contentDescription = null, 
-                    modifier = Modifier.size(16.dp), 
+                    Icons.Default.LocationOn,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.secondary
                 )
                 Spacer(Modifier.width(8.dp))
@@ -256,6 +278,13 @@ fun PanicCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            Text(
+                text = panic.date,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.padding(top = 8.dp)
+            )
 
             if (isPending) {
                 Spacer(modifier = Modifier.height(20.dp))
@@ -277,13 +306,25 @@ fun PanicCard(
 }
 
 @Composable
-fun UserDetailItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, name: String) {
+fun UserDetailItem(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    name: String,
+    email: String?,
+    phone: String?
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
         Spacer(Modifier.width(12.dp))
         Column {
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+            if (!email.isNullOrEmpty()) {
+                Text(email, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+            }
+            if (!phone.isNullOrEmpty()) {
+                Text(phone, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+            }
         }
     }
 }

@@ -4,6 +4,9 @@ import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model
 import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicResponseDto
 import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicStatusUpdateDto
 import retrofit2.http.*
+import retrofit2.Call
+import okhttp3.ResponseBody
+import retrofit2.http.GET
 
 interface PanicApi {
     @POST("panic/")
@@ -25,5 +28,5 @@ interface PanicApi {
     ): PanicResponseDto
 
     @GET("panic/sse")
-    suspend fun connectToPanicSSE(): retrofit2.Response<okhttp3.ResponseBody>
+    fun connectToPanicSSE(): Call<ResponseBody>
 }
