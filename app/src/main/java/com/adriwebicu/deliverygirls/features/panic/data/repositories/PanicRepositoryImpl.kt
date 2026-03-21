@@ -1,9 +1,9 @@
 package com.adriwebicu.deliverygirls.features.panic.data.repositories
 
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.SseService
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.api.PanicApi
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicAlertDto
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicStatusUpdateDto
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.SseService
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.api.PanicApi
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.model.PanicAlertDto
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.model.PanicStatusUpdateDto
 import com.adriwebicu.deliverygirls.features.panic.data.mappers.toPanicAlert
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
 import com.adriwebicu.deliverygirls.features.panic.domain.repositories.PanicRepository

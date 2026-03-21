@@ -1,13 +1,11 @@
-package com.adriwebicu.deliverygirls.features.panic.data.datasources.remote
+package com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote
 
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.api.PanicApi
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicResponseDto
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicSSEMessage
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.api.PanicApi
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.model.PanicSSEMessage
 import com.adriwebicu.deliverygirls.features.panic.data.mappers.toPanicAlert
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow

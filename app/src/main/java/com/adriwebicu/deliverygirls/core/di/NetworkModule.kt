@@ -2,7 +2,7 @@ package com.adriwebicu.deliverygirls.core.di
 
 import com.adriwebicu.deliverygirls.core.auth.TokenManager
 import com.adriwebicu.deliverygirls.core.network.AuthInterceptor
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.api.PanicApi
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.api.PanicApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

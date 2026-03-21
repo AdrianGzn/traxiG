@@ -1,5 +1,5 @@
 
-package com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model
+package com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.model
 
 import com.google.gson.annotations.SerializedName
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert

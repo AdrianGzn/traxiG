@@ -1,4 +1,4 @@
-package com.adriwebicu.deliverygirls.features.panic.data.datasources.local.entity
+package com.adriwebicu.deliverygirls.features.panic.data.datasourses.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

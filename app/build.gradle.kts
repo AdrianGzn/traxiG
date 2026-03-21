@@ -76,6 +76,7 @@ dependencies {
     kapt(libs.room.compiler)
 
     implementation("com.google.android.gms:play-services-location:21.0.1")
+    implementation("com.google.firebase:firebase-messaging-ktx:24.0.0")
     implementation(libs.timber)
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)

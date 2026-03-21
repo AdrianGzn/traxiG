@@ -1,8 +1,8 @@
-package com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.api
+package com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.api
 
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicAlertDto
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicResponseDto
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicStatusUpdateDto
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.model.PanicAlertDto
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.model.PanicResponseDto
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.model.PanicStatusUpdateDto
 import retrofit2.http.*
 import retrofit2.Call
 import okhttp3.ResponseBody

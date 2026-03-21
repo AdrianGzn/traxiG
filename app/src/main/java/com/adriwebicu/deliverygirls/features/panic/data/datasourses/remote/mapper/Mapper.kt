@@ -1,6 +1,6 @@
 package com.adriwebicu.deliverygirls.features.panic.data.mappers
 
-import com.adriwebicu.deliverygirls.features.panic.data.datasources.remote.model.PanicResponseDto
+import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.model.PanicResponseDto
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
 
 fun PanicResponseDto.toPanicAlert(): PanicAlert {
