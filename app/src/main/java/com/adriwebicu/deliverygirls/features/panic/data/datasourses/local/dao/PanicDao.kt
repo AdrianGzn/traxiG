@@ -13,6 +13,9 @@ interface PanicDao {
     fun getAllPanics(): Flow<List<PanicEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPanic(panic: PanicEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPanics(panics: List<PanicEntity>)
 
     @Query("SELECT * FROM panic_alerts WHERE id = :id")

@@ -5,10 +5,22 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "panic_alerts")
 data class PanicEntity(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
-    val message: String,
-    val latitude: Double,
-    val longitude: Double,
-    val timestamp: Long
+    @PrimaryKey
+    val id: Int,
+    val date: String,
+    val status: String,
+    val driverId: Int,
+    val driverName: String,
+    val driverEmail: String,
+    val driverPhone: String,
+    val driverLatitude: Double,
+    val driverLongitude: Double,
+    val passengerId: Int,
+    val passengerName: String,
+    val passengerEmail: String,
+    val passengerPhone: String,
+    val passengerLatitude: Double,
+    val passengerLongitude: Double,
+    val tripId: Int? = null,
+    val timestamp: Long = System.currentTimeMillis()
 )

@@ -1,6 +1,7 @@
 package com.adriwebicu.deliverygirls.core.di
 
 import com.adriwebicu.deliverygirls.core.network.AuthApi
+import com.adriwebicu.deliverygirls.core.network.FcmApi
 import com.adriwebicu.deliverygirls.core.network.TripsApi
 import com.adriwebicu.deliverygirls.core.network.UsersApi
 import dagger.Module
@@ -30,5 +31,11 @@ object ApiModule {
     @Singleton
     fun provideUsersApi(@DelivaryServiceRetrofit retrofit: Retrofit): UsersApi {
         return retrofit.create(UsersApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideFcmApi(@DelivaryServiceRetrofit retrofit: Retrofit): FcmApi {
+        return retrofit.create(FcmApi::class.java)
     }
 }

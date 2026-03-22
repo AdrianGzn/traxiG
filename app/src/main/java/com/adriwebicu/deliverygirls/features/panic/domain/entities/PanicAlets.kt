@@ -15,7 +15,8 @@ data class PanicAlert(
     val passengerLongitude: Double,
     val passengerEmail: String?,
     val passengerPhone: String?,
-    val passengerName: String?
+    val passengerName: String?,
+    val tripId: Int? = null
 )
 
 data class PanicStatusUpdate(

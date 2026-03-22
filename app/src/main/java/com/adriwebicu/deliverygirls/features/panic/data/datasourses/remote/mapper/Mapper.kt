@@ -11,14 +11,14 @@ fun PanicResponseDto.toPanicAlert(): PanicAlert {
         driverId = driver_id,
         driverLatitude = driver_latitude,
         driverLongitude = driver_longitude,
-        driverEmail = driver_email,
-        driverPhone = driver_phone,
-        driverName = driver_name,
+        driverEmail = driver_email ?: "",
+        driverPhone = driver_phone ?: "",
+        driverName = driver_name ?: "",
         passengerId = passenger_id,
         passengerLatitude = passenger_latitude,
         passengerLongitude = passenger_longitude,
-        passengerEmail = passenger_email,
-        passengerPhone = passenger_phone,
-        passengerName = passenger_name
+        passengerEmail = passenger_email ?: "",
+        passengerPhone = passenger_phone ?: "",
+        passengerName = passenger_name ?: ""
     )
 }

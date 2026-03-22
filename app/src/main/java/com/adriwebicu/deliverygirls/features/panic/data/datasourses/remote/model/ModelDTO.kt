@@ -1,4 +1,3 @@
-
 package com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.model
 
 import com.google.gson.annotations.SerializedName

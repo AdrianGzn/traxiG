@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "297584291944",
+    "project_id": "taxigirls-c0a7c",
+    "storage_bucket": "taxigirls-c0a7c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:297584291944:android:72489553b9a0471bcd8bdd",
+        "android_client_info": {
+          "package_name": "com.adriwebicu.deliverygirls"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgGhJSYKxHoRdDW2fathOt2yy00jso078"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -28,7 +28,6 @@ class SseService @Inject constructor(
 
     fun connect(): Flow<PanicAlert> {
         Timber.d("SSE Service - 🔵 Connecting to SSE stream")
-        Timber.d("SSE Service - 🔵 URL: https://adri-web.icu/api/panic/sse")
 
         if (currentCall != null) {
             Timber.d("SSE Service - Already connected, cancelling previous connection")
@@ -36,7 +35,6 @@ class SseService @Inject constructor(
         }
 
         currentCall = panicApi.connectToPanicSSE()
-        Timber.d("SSE Service - 🔵 Call created: ${currentCall != null}")
 
         currentCall?.enqueue(object : retrofit2.Callback<ResponseBody> {
             override fun onResponse(
@@ -106,19 +104,13 @@ class SseService @Inject constructor(
 
                                 val gson = com.google.gson.Gson()
 
-                                // Primero parsear como SSE Message para ver el tipo
                                 val sseMessage = gson.fromJson(jsonData, PanicSSEMessage::class.java)
                                 Timber.d("SSE Service - Message type: ${sseMessage.type}")
 
                                 if (sseMessage.type == "panic_alert" && sseMessage.data != null) {
-                                    // Extraer los datos del objeto data
-                                    val panicData = sseMessage.data
                                     Timber.d("SSE Service - ✅ Processing panic alert")
-
-                                    // Convertir a PanicAlert usando el mapper
-                                    val panicAlert = panicData.toPanicAlert()
-                                    Timber.d("SSE Service - Alert converted: ID=${panicAlert.id}")
-
+                                    val panicAlert = sseMessage.data.toPanicAlert()
+                                    Timber.d("SSE Service - Alert converted: ID=${panicAlert.id}, Driver=${panicAlert.driverName}")
                                     eventChannel.send(panicAlert)
                                 } else if (sseMessage.type == "connected") {
                                     Timber.d("SSE Service - ✅ Connection confirmed by server: ${sseMessage.message}")
@@ -147,10 +139,8 @@ class SseService @Inject constructor(
         Timber.d("SSE Service - Disconnecting")
         readJob?.cancel()
         readJob = null
-
         currentCall?.cancel()
         currentCall = null
-
         eventChannel.close()
     }
 }
