@@ -93,7 +93,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             }
 
             showLocalNotification(
-                title = "🚨 ALERTA DE PÁNICO",
+                title = "ALERTA DE PÁNICO",
                 message = "¡$passengerName ha activado una alerta de emergencia!"
             )
 
@@ -115,7 +115,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         }
 
         showLocalNotification(
-            title = "🚖 Actualización de Viaje",
+            title = "Actualización de Viaje",
             message = "$message (ID: $tripId)"
         )
     }
@@ -168,16 +168,16 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
                         FcmTokenRequest(token)
                     )
                     if (response.isSuccessful) {
-                        Timber.d("✅ FCM token registrado en servidor")
+                        Timber.d("CM token registrado en servidor")
                     } else {
-                        Timber.e("❌ Error registrando token: ${response.code()}")
+                        Timber.e("Error registrando token: ${response.code()}")
                     }
                 } else {
-                    Timber.d("⚠️ Usuario no autenticado, token guardado localmente")
+                    Timber.d("Usuario no autenticado, token guardado localmente")
                     sharedPref.edit().putString("fcm_token", token).apply()
                 }
             } catch (e: Exception) {
-                Timber.e(e, "❌ Error registrando token FCM")
+                Timber.e(e, " Error registrando token FCM")
             }
         }
     }

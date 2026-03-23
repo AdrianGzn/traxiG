@@ -20,36 +20,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.PanicViewModel
 import com.adriwebicu.deliverygirls.features.panic.domain.entities.PanicAlert
-import kotlinx.coroutines.delay
-import timber.log.Timber
+import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.PanicViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminPanicScreen(viewModel: PanicViewModel) {
     val uiState by viewModel.uiState.collectAsState()
-    val newAlert by viewModel.newPanicAlert.collectAsState(initial = null)
+    val newAlert by viewModel.newPanicAlert.collectAsState()
 
     var showNewAlertDialog by remember { mutableStateOf(false) }
     var currentNewAlert by remember { mutableStateOf<PanicAlert?>(null) }
 
     LaunchedEffect(Unit) {
-        Timber.d("AdminPanicScreen - Initializing, loading all panics and starting SSE")
         viewModel.loadAllPanics()
         viewModel.startObservingAlerts()
     }
 
-    LaunchedEffect(newAlert) {
-        if (newAlert != null) {
-            Timber.d("AdminPanicScreen - New alert detected: ID=${newAlert!!.id}")
-            currentNewAlert = newAlert
+    LaunchedEffect(newAlert?.id) {
+        val alert = newAlert
+        if (alert != null) {
+            currentNewAlert = alert
             showNewAlertDialog = true
-            delay(5000)
-            showNewAlertDialog = false
-            currentNewAlert = null
         }
     }
+
+    val panics by viewModel.allPanicsFlow.collectAsState()
 
     if (showNewAlertDialog && currentNewAlert != null) {
         AlertDialog(
@@ -57,13 +53,30 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                 showNewAlertDialog = false
                 currentNewAlert = null
             },
-            icon = { Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("¡EMERGENCIA DETECTADA!", fontWeight = FontWeight.ExtraBold) },
+            icon = {
+                Icon(
+                    Icons.Default.Warning,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            title = {
+                Text(
+                    "¡EMERGENCIA DETECTADA!",
+                    fontWeight = FontWeight.ExtraBold
+                )
+            },
             text = {
                 Column {
-                    Text("Conductora: ${currentNewAlert!!.driverName ?: "N/A"}", fontWeight = FontWeight.Bold)
+                    Text(
+                        "Conductora: ${currentNewAlert!!.driverName ?: "N/A"}",
+                        fontWeight = FontWeight.Bold
+                    )
                     Text("Pasajera: ${currentNewAlert!!.passengerName ?: "N/A"}")
-                    Text("Ubicación: ${currentNewAlert!!.driverLatitude}, ${currentNewAlert!!.driverLongitude}", fontSize = 12.sp)
+                    Text(
+                        "Ubicación: ${currentNewAlert!!.driverLatitude}, ${currentNewAlert!!.driverLongitude}",
+                        fontSize = 12.sp
+                    )
                 }
             },
             confirmButton = {
@@ -72,7 +85,9 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                         showNewAlertDialog = false
                         currentNewAlert = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
                 ) {
                     Text("VER DETALLES")
                 }
@@ -86,8 +101,7 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                 title = {
                     Text(
                         "Panel de Emergencias",
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 0.5.sp
+                        fontWeight = FontWeight.Black
                     )
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -98,10 +112,7 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = {
-                    Timber.d("AdminPanicScreen - Refresh button clicked")
-                    viewModel.loadAllPanics()
-                },
+                onClick = { viewModel.loadAllPanics() },
                 containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = Color.Black,
                 shape = CircleShape
@@ -117,43 +128,33 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                 .padding(padding)
         ) {
             when {
-                uiState.isLoading && uiState.allPanics.isEmpty() -> {
-                    Timber.d("AdminPanicScreen - Loading state, no panics yet")
+                uiState.isLoading && panics.isEmpty() -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
                     }
                 }
-                uiState.allPanics.isEmpty() -> {
-                    Timber.d("AdminPanicScreen - No panics to display")
+
+                panics.isEmpty() -> {
                     Column(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(64.dp))
-                        Spacer(Modifier.height(16.dp))
-                        Text("Todo bajo control", style = MaterialTheme.typography.titleMedium)
-                        Text("No hay alertas activas en este momento", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Todo bajo control")
                     }
                 }
+
                 else -> {
-                    Timber.d("AdminPanicScreen - Displaying ${uiState.allPanics.size} panics")
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(
-                            items = uiState.allPanics.sortedByDescending { it.id },
-                            key = { it.id }
-                        ) { panic ->
+                        items(panics.sortedByDescending { it.id }, key = { it.id }) { panic ->
                             PanicCard(
                                 panic = panic,
                                 isNew = panic.id == newAlert?.id,
-                                onResolve = {
-                                    Timber.d("AdminPanicScreen - Resolving panic ID: ${panic.id}")
-                                    viewModel.updatePanicStatus(panic.id, "resuelta")
-                                }
+                                onResolve = { viewModel.updatePanicStatus(panic.id, "resuelta") }
                             )
                         }
                     }
@@ -182,7 +183,8 @@ fun PanicCard(
             ),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (isNew) MaterialTheme.colorScheme.secondaryContainer
+            else MaterialTheme.colorScheme.surface,
         ),
         border = if (isPending) BorderStroke(2.dp, MaterialTheme.colorScheme.secondary) else null,
         elevation = CardDefaults.cardElevation(defaultElevation = if (isPending) 8.dp else 2.dp)
@@ -206,7 +208,8 @@ fun PanicCard(
                     Text(
                         text = "ALERTA #${panic.id}",
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black),
-                        color = if (isPending) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isPending) MaterialTheme.colorScheme.secondary
+                        else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -247,14 +250,16 @@ fun PanicCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             Surface(
-                color = if (isPending) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant,
+                color = if (isPending) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)
+                else MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
                     text = "ESTADO: ${panic.status.uppercase()}",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                    color = if (isPending) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (isPending) MaterialTheme.colorScheme.secondary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -314,16 +319,37 @@ fun UserDetailItem(
     phone: String?
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+        )
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                name,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold
+            )
             if (!email.isNullOrEmpty()) {
-                Text(email, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                Text(
+                    email,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
             }
             if (!phone.isNullOrEmpty()) {
-                Text(phone, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                Text(
+                    phone,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
             }
         }
     }
