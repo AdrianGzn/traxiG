@@ -12,8 +12,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object TripModule {
 
-    // Se eliminó provideTripRepository porque ya existe en RepositoryModule.kt
-
     @Provides
     @Singleton
     fun provideGetMyTripsUseCase(repository: TripRepository): GetMyTripsUseCase {

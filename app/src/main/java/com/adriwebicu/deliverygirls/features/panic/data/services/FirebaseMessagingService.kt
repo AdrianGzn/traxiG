@@ -25,7 +25,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     lateinit var panicDao: PanicDao
 
     @Inject
-    lateinit var fcmApi: FcmApi  // Inyecta el API en lugar de usar RetrofitClient directamente
+    lateinit var fcmApi: FcmApi
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)

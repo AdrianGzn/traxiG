@@ -6,7 +6,7 @@ import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepos
 class GetAvailableTripsUseCase(private val repository: TripRepository) {
     suspend operator fun invoke(): Result<List<Trip>> {
         return try {
-            Result.success(repository.getTrips()) // viajes disponibles
+            Result.success(repository.getTrips())
         } catch (e: Exception) {
             Result.failure(e)
         }

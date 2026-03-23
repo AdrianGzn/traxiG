@@ -90,12 +90,12 @@ class SseService @Inject constructor(
                                             "panic_alert" -> {
                                                 if (sseMessage.data != null) {
                                                     val panicAlert = sseMessage.data.toPanicAlert()
-                                                    Timber.d("SSE Service - ✅ Sending alert: ID=${panicAlert.id}")
+                                                    Timber.d("SSE Service - Sending alert: ID=${panicAlert.id}")
                                                     trySend(panicAlert)
                                                 }
                                             }
                                             "connected" -> {
-                                                Timber.d("SSE Service - ✅ Server confirmed connection: ${sseMessage.message}")
+                                                Timber.d("SSE Service - Server confirmed connection: ${sseMessage.message}")
                                             }
                                             else -> {
                                                 Timber.d("SSE Service - Ignored message type: ${sseMessage.type}")
@@ -130,5 +130,5 @@ class SseService @Inject constructor(
             Timber.d("SSE Service -  Flow cancelled, disconnecting")
             currentCall?.cancel()
         }
-    }.flowOn(Dispatchers.IO) //Todo el trabajo de red en IO, sin CoroutineScope huérfano
+    }.flowOn(Dispatchers.IO)
 }

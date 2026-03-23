@@ -277,7 +277,6 @@ class PanicViewModel @Inject constructor(
     }
 }
 
-// ─── Extensiones de mapeo ────────────────────────────────────────────────────
 
 private fun PanicEntity.toDomainModel() = PanicAlert(
     id = id,

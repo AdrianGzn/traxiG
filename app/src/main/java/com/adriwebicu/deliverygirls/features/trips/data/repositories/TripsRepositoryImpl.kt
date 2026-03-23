@@ -22,7 +22,7 @@ class TripsRepositoryImpl @Inject constructor(
 
     override fun getMyTrips(): Flow<List<Trip>> {
         return dao.getAllTrips().map { entities ->
-            Log.d("TripsRepository", "📖 Leyendo de BD local: ${entities.size} viajes")
+            Log.d("TripsRepository", "Leyendo de BD local: ${entities.size} viajes")
             entities.forEach { entity ->
                 Log.d("TripsRepository", "   - Viaje ID: ${entity.id}, driver_id: ${entity.driver_id}, estado: ${entity.status}")
             }
@@ -31,9 +31,9 @@ class TripsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun refreshMyTrips() {
-        Log.d("TripsRepository", "🌐 Obteniendo datos de la API para refreshMyTrips...")
+        Log.d("TripsRepository", "Obteniendo datos de la API para refreshMyTrips...")
         val response = api.getMyTrips()
-        Log.d("TripsRepository", "✅ API respondió con ${response.size} viajes")
+        Log.d("TripsRepository", "API respondió con ${response.size} viajes")
 
         response.forEachIndexed { index, dto ->
             Log.d("TripsRepository", "   API[$index]: ID=${dto.id}, driver_id=${dto.driver_id}, pickup=${dto.pickup_location}")
@@ -44,49 +44,49 @@ class TripsRepositoryImpl @Inject constructor(
         }
 
         val withDriverCount = entities.count { it.driver_id != null }
-        Log.d("TripsRepository", "📊 Viajes con driver_id: $withDriverCount/${entities.size}")
+        Log.d("TripsRepository", "Viajes con driver_id: $withDriverCount/${entities.size}")
 
         dao.deleteAllTrips()
-        Log.d("TripsRepository", "🗑️ BD local limpiada")
+        Log.d("TripsRepository", "BD local limpiada")
 
         dao.insertTrips(entities)
-        Log.d("TripsRepository", "💾 Guardados ${entities.size} viajes en BD local")
+        Log.d("TripsRepository", "Guardados ${entities.size} viajes en BD local")
 
         val verifyCount = dao.getCount()
-        Log.d("TripsRepository", "🔍 Verificación: BD contiene $verifyCount viajes totales")
+        Log.d("TripsRepository", "Verificación: BD contiene $verifyCount viajes totales")
     }
 
     override suspend fun getTrips(): List<Trip> {
-        Log.d("TripsRepository", "🌐 Obteniendo viajes disponibles (getTrips)...")
+        Log.d("TripsRepository", "Obteniendo viajes disponibles (getTrips)...")
         return try {
             val response = api.getTripsAvailables()
-            Log.d("TripsRepository", "✅ Viajes disponibles: ${response.size}")
+            Log.d("TripsRepository", "Viajes disponibles: ${response.size}")
 
             response.forEachIndexed { index, dto ->
-                Log.d("TripsRepository", "   📌 Disponible[$index]: ID=${dto.id}, pickup=${dto.pickup_location}, driver_id=${dto.driver_id}")
+                Log.d("TripsRepository", "Disponible[$index]: ID=${dto.id}, pickup=${dto.pickup_location}, driver_id=${dto.driver_id}")
             }
 
             response.map { it.toDomain() }
         } catch (e: Exception) {
-            Log.e("TripsRepository", "❌ Error al obtener viajes disponibles", e)
+            Log.e("TripsRepository", "Error al obtener viajes disponibles", e)
             emptyList()
         }
     }
 
     override suspend fun getTripByID(id: String): Trip {
-        Log.d("TripsRepository", "🔍 Buscando viaje ID: $id")
+        Log.d("TripsRepository", "Buscando viaje ID: $id")
         return try {
             val result = api.getTripByID(id)
-            Log.d("TripsRepository", "✅ Viaje encontrado: ID=${result.id}, pickup=${result.pickup_location}")
+            Log.d("TripsRepository", "Viaje encontrado: ID=${result.id}, pickup=${result.pickup_location}")
             result.toDomain()
         } catch (e: Exception) {
-            Log.e("TripsRepository", "❌ Error al obtener viaje por ID: $id", e)
+            Log.e("TripsRepository", "Error al obtener viaje por ID: $id", e)
             throw e
         }
     }
 
     override suspend fun createNewTrip(trip: Trip): Trip {
-        Log.d("TripsRepository", "➕ Creando viaje...")
+        Log.d("TripsRepository", "Creando viaje...")
         val dto = TripsDto(
             pickup_location = trip.pickup_location,
             pickup_latitude = trip.pickup_latitude,
@@ -115,7 +115,7 @@ class TripsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun putTrip(trip: Trip): Trip {
-        Log.d("TripsRepository", "✏️ Actualizando viaje ${trip.id}")
+        Log.d("TripsRepository", "✏Actualizando viaje ${trip.id}")
         val dto = TripsDto(
             pickup_location = trip.pickup_location,
             pickup_latitude = trip.pickup_latitude,
@@ -144,21 +144,21 @@ class TripsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteTrip(id: String): String {
-        Log.d("TripsRepository", "🗑️ Eliminando viaje $id")
+        Log.d("TripsRepository", "Eliminando viaje $id")
         val result = api.deleteTrip(id).result
         refreshMyTrips()
         return result
     }
 
     override suspend fun takeTrip(id: String): Trip {
-        Log.d("TripsRepository", "🎯 Tomando viaje $id")
+        Log.d("TripsRepository", "Tomando viaje $id")
         val takenTrip = api.takeTrip(id).toDomain()
         refreshMyTrips()
         return takenTrip
     }
 
     override suspend fun sendPanicAlert(alert: PanicAlertDto): Result<Unit> {
-        Log.d("TripsRepository", "🚨 Alerta de pánico para viaje ${alert.trip_id}")
+        Log.d("TripsRepository", "Alerta de pánico para viaje ${alert.trip_id}")
         return try {
             val tripId = alert.trip_id
             Log.d("TripsRepository", "   Enviando alerta a la API con tripId: $tripId")
@@ -166,14 +166,14 @@ class TripsRepositoryImpl @Inject constructor(
             val response = api.sendPanicAlert(tripId, alert)
 
             if (response.isSuccessful) {
-                Log.d("TripsRepository", "✅ Alerta enviada correctamente")
+                Log.d("TripsRepository", "Alerta enviada correctamente")
                 Result.success(Unit)
             } else {
-                Log.e("TripsRepository", "❌ Error al enviar alerta: ${response.code()}")
+                Log.e("TripsRepository", "Error al enviar alerta: ${response.code()}")
                 Result.failure(Exception("Error ${response.code()}"))
             }
         } catch (e: Exception) {
-            Log.e("TripsRepository", "❌ Excepción al enviar alerta", e)
+            Log.e("TripsRepository", "Excepción al enviar alerta", e)
             Result.failure(e)
         }
     }
