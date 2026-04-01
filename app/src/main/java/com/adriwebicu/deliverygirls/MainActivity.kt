@@ -34,7 +34,8 @@ class MainActivity : ComponentActivity() {
 
         checkAndRequestPermissions()
 
-        subscribeToPanicNotifications()
+        val userRole = tokenManager.getRole()
+        subscribeToTopics(userRole)
 
         setContent {
             DeliveryGirlsTheme {
@@ -73,17 +74,42 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun subscribeToPanicNotifications() {
-        FirebaseMessaging.getInstance().subscribeToTopic("admin_alerts")
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    Timber.d("FCM: Suscrito exitosamente al tema admin_alerts")
-                } else {
-                    Timber.e("FCM: Error al suscribirse al tema admin_alerts")
+    private fun subscribeToTopics(userRole: String?) {
+        if (userRole.equals("ADMIN", ignoreCase = true)) {
+            FirebaseMessaging.getInstance().subscribeToTopic("admin_alerts")
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        Timber.d("FCM: Admin suscrito al tema admin_alerts")
+                    } else {
+                        Timber.e("FCM: Error al suscribir admin al tema admin_alerts")
+                    }
                 }
-            }
-    }
+        }
 
+        if (userRole.equals("DRIVER", ignoreCase = true)) {
+            val driverId = tokenManager.getUserId()
+            if (driverId != null) {
+                FirebaseMessaging.getInstance().subscribeToTopic("driver_$driverId")
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            Timber.d("FCM: Driver $driverId suscrito a sus notificaciones")
+                        }
+                    }
+            }
+        }
+
+        if (userRole.equals("PASSENGER", ignoreCase = true)) {
+            val passengerId = tokenManager.getUserId()
+            if (passengerId != null) {
+                FirebaseMessaging.getInstance().subscribeToTopic("passenger_$passengerId")
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            Timber.d("FCM: Passenger $passengerId suscrito a sus notificaciones")
+                        }
+                    }
+            }
+        }
+    }
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
@@ -92,10 +118,11 @@ class MainActivity : ComponentActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 100) {
-            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
-                Timber.d("Permisos concedidos")
+            val allGranted = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+            if (allGranted) {
+                Timber.d("Todos los permisos concedidos")
             } else {
-                Toast.makeText(this, "Se necesitan permisos para las alertas de pánico", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Se necesitan permisos de ubicación para las alertas de pánico", Toast.LENGTH_LONG).show()
             }
         }
     }

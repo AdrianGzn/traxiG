@@ -2,8 +2,10 @@ package com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.adriwebicu.deliverygirls.core.notification.NotificationHelper
+import com.adriwebicu.deliverygirls.features.auth.domain.usecase.GetCurrentUserIdUseCase
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
-import com.adriwebicu.deliverygirls.features.trips.domain.usescases.*
+import com.adriwebicu.deliverygirls.features.trips.domain.usecase.*
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripsUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -13,24 +15,47 @@ import javax.inject.Inject
 @HiltViewModel
 class TripsViewModel @Inject constructor(
     private val getMyTripsUseCase: GetMyTripsUseCase,
-    private val refreshMyTripsUseCase: RefreshMyTripsUseCase,
+    private val getAvailableTripsUseCase: GetAvailableTripsUseCase,
+    private val acceptTripUseCase: AcceptTripUseCase,
     private val deleteTripUseCase: DeleteTripUseCase,
-    private val takeTripUseCase: TakeTripUseCase,
-    private val getAvailableTripsUseCase: GetAvailableTripsUseCase
+    private val getCurrentUserIdUseCase: GetCurrentUserIdUseCase,
+    private val getCurrentUserRoleUseCase: GetCurrentUserRoleUseCase,
+    private val notificationHelper: NotificationHelper
 ) : ViewModel() {
+
+    private val _selectedTripForDelete = MutableStateFlow<Trip?>(null)
+    val selectedTripForDelete: StateFlow<Trip?> = _selectedTripForDelete.asStateFlow()
+
+    private val _isDriver = MutableStateFlow(false)
+    val isDriver: StateFlow<Boolean> = _isDriver.asStateFlow()
+
+    private var previousAvailableTripsCount = 0
+    private var previousAvailableTripIds = setOf<Int>()
 
     private val _uiState = MutableStateFlow(TripsUIState())
 
-    private val _availableTrips = MutableStateFlow<List<Trip>>(emptyList())
+    private val myTripsFlow = flow {
+        emit(getMyTripsUseCase())
+    }.flatMapLatest { it }
+
+    private val availableTripsFlow = flow {
+        emit(getAvailableTripsUseCase())
+    }.flatMapLatest { it }
 
     val uiState: StateFlow<TripsUIState> = combine(
         _uiState,
-        getMyTripsUseCase(),
-        _availableTrips
-    ) { state, myTrips, availableTrips ->
+        myTripsFlow,
+        availableTripsFlow,
+        _isDriver
+    ) { state, myTrips, availableTrips, isDriver ->
+        if (isDriver) {
+            checkForNewAvailableTrips(availableTrips)
+        }
         state.copy(
             trips = myTrips,
-            availableTrips = availableTrips
+            availableTrips = if (isDriver) availableTrips else emptyList(),
+            isLoading = false,
+            isRefreshing = false
         )
     }.stateIn(
         scope = viewModelScope,
@@ -38,72 +63,58 @@ class TripsViewModel @Inject constructor(
         initialValue = TripsUIState(isLoading = true)
     )
 
-    private val _selectedTripForDelete = MutableStateFlow<Trip?>(null)
-    val selectedTripForDelete: StateFlow<Trip?> = _selectedTripForDelete.asStateFlow()
-
     init {
-        refreshTrips()
-        loadAvailableTrips()
+        viewModelScope.launch {
+            val role = getCurrentUserRoleUseCase()
+            _isDriver.value = role.equals("DRIVER", ignoreCase = true)
+        }
     }
 
-    fun refreshTrips(isRefreshing: Boolean = false) {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = !isRefreshing && it.trips.isEmpty(),
-                    isRefreshing = isRefreshing,
-                    error = null
-                )
-            }
+    private fun checkForNewAvailableTrips(availableTrips: List<Trip>) {
+        val currentCount = availableTrips.size
+        val currentIds = availableTrips.map { it.id }.toSet()
 
-            val result = refreshMyTripsUseCase()
-
-            _uiState.update {
-                it.copy(
-                    isLoading = false,
-                    isRefreshing = false,
-                    error = result.exceptionOrNull()?.message
+        if (previousAvailableTripsCount > 0 && currentCount > previousAvailableTripsCount) {
+            val newTrips = availableTrips.filter { it.id !in previousAvailableTripIds }
+            newTrips.forEach { trip ->
+                notificationHelper.showNotification(
+                    title = "Nuevo viaje disponible",
+                    message = "${trip.pickup_location} → ${trip.dropoff_location}"
                 )
             }
         }
+
+        previousAvailableTripsCount = currentCount
+        previousAvailableTripIds = currentIds
     }
 
-    fun loadAvailableTrips() {
+    fun refreshTrips() {
         viewModelScope.launch {
-            val result = getAvailableTripsUseCase()
-            result.onSuccess { trips ->
-                _availableTrips.value = trips
-                _uiState.update { it.copy(error = null) }
-                println("📱 Viajes disponibles cargados: ${trips.size}")
-            }.onFailure { exception ->
-                _uiState.update { it.copy(error = exception.message ?: "Error al cargar disponibles") }
-            }
+            _uiState.update { it.copy(isRefreshing = true) }
+            _uiState.update { it.copy(isRefreshing = false) }
         }
     }
 
-    fun takeTrip(tripId: String) {
+    fun acceptTrip(tripId: Int) {
         viewModelScope.launch {
-            val result = takeTripUseCase(tripId)
-            result.onSuccess {
-                refreshTrips(isRefreshing = true)
-                loadAvailableTrips()
-            }.onFailure { exception ->
-                _uiState.update { it.copy(error = "Error al tomar el viaje: ${exception.message}") }
+            _uiState.update { it.copy(isLoading = true) }
+            val result = acceptTripUseCase(tripId)
+            if (result.isFailure) {
+                _uiState.update { it.copy(error = result.exceptionOrNull()?.message) }
             }
+            _uiState.update { it.copy(isLoading = false) }
         }
     }
 
-    fun deleteTrip(tripId: String) {
+    fun deleteTrip(tripId: Int) {
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
             val result = deleteTripUseCase(tripId)
-            result.onSuccess {
-                refreshTrips(isRefreshing = true)
-                loadAvailableTrips()
-                _selectedTripForDelete.value = null
-            }.onFailure { exception ->
-                _uiState.update { it.copy(error = "Error al eliminar: ${exception.message}") }
-                _selectedTripForDelete.value = null
+            if (result.isFailure) {
+                _uiState.update { it.copy(error = result.exceptionOrNull()?.message) }
             }
+            _selectedTripForDelete.value = null
+            _uiState.update { it.copy(isLoading = false) }
         }
     }
 
@@ -113,10 +124,6 @@ class TripsViewModel @Inject constructor(
 
     fun clearSelectedTrip() {
         _selectedTripForDelete.value = null
-    }
-
-    fun toggleFilter() {
-        _uiState.update { it.copy(isFilterExpanded = !it.isFilterExpanded) }
     }
 
     fun clearError() {

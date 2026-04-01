@@ -1,15 +1,15 @@
-package com.adriwebicu.deliverygirls.features.trips.domain.usescases
+package com.adriwebicu.deliverygirls.features.trips.domain.usecase
 
-import com.adriwebicu.deliverygirls.features.trips.domain.repositories.TripRepository
+import com.adriwebicu.deliverygirls.features.trips.domain.repository.TripRepository
+import javax.inject.Inject
 
-class DeleteTripUseCase(
+class DeleteTripUseCase @Inject constructor(
     private val repository: TripRepository
 ) {
-
-    suspend operator fun invoke(tripId: String): Result<String> {
+    suspend operator fun invoke(tripId: Int): Result<Unit> {
         return try {
-            val message = repository.deleteTrip(tripId)
-            Result.success(message)
+            repository.deleteTrip(tripId)
+            Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
         }

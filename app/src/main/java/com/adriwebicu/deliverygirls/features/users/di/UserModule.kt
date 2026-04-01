@@ -1,6 +1,5 @@
 package com.adriwebicu.deliverygirls.features.users.di
 
-import com.adriwebicu.deliverygirls.core.network.UsersApi
 import com.adriwebicu.deliverygirls.features.users.data.repositories.UserRepositoryImpl
 import com.adriwebicu.deliverygirls.features.users.domain.repositories.UserRepository
 import com.adriwebicu.deliverygirls.features.users.domain.usecases.*
@@ -16,37 +15,37 @@ object UserModule {
 
     @Provides
     @Singleton
-    fun provideUserRepository(api: UsersApi): UserRepository {
-        return UserRepositoryImpl(api)
+    fun provideUserRepository(repository: UserRepositoryImpl): UserRepository {
+        return repository
     }
 
     @Provides
     @Singleton
-    fun provideGetCurrentUserUseCase(repository: UserRepository): GetCurrentUserUseCase {
-        return GetCurrentUserUseCase(repository)
+    fun provideGetCurrentUserUseCase(useCase: GetCurrentUserUseCase): GetCurrentUserUseCase {
+        return useCase
     }
 
     @Provides
     @Singleton
-    fun provideUpdateCurrentUserUseCase(repository: UserRepository): UpdateCurrentUserUseCase {
-        return UpdateCurrentUserUseCase(repository)
+    fun provideUpdateCurrentUserUseCase(useCase: UpdateCurrentUserUseCase): UpdateCurrentUserUseCase {
+        return useCase
     }
 
     @Provides
     @Singleton
-    fun provideDeactivateCurrentUserUseCase(repository: UserRepository): DeactivateCurrentUserUseCase {
-        return DeactivateCurrentUserUseCase(repository)
+    fun provideDeactivateCurrentUserUseCase(useCase: DeactivateCurrentUserUseCase): DeactivateCurrentUserUseCase {
+        return useCase
     }
 
     @Provides
     @Singleton
-    fun provideGetAllDriversUseCase(repository: UserRepository): GetAllDriversUseCase {
-        return GetAllDriversUseCase(repository)
+    fun provideGetAllDriversUseCase(useCase: GetAllDriversUseCase): GetAllDriversUseCase {
+        return useCase
     }
 
     @Provides
     @Singleton
-    fun provideGetUserByIdUseCase(repository: UserRepository): GetUserByIdUseCase {
-        return GetUserByIdUseCase(repository)
+    fun provideGetUserByIdUseCase(useCase: GetUserByIdUseCase): GetUserByIdUseCase {
+        return useCase
     }
 }

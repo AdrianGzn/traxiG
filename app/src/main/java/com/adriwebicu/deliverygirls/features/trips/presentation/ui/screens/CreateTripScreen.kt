@@ -45,7 +45,7 @@ fun CreateTripScreenContent(
     uiState: CreateTripViewModel.CreateTripUiState,
     snackbarMessage: String?,
     onBack: () -> Unit,
-    onCreateTrip: (CreateTripViewModel.TripData) -> Unit,
+    onCreateTrip: (CreateTripViewModel.CreateTripData) -> Unit,
     onResetState: () -> Unit,
     onDismissSnackbar: () -> Unit,
     onTripCreated: (Trip) -> Unit = {},
@@ -92,9 +92,13 @@ fun CreateTripScreenContent(
             if (isFormValid && uiState !is CreateTripViewModel.CreateTripUiState.Loading) {
                 FloatingActionButton(
                     onClick = {
-                        val tripData = CreateTripViewModel.TripData(
+                        val tripData = CreateTripViewModel.CreateTripData(
                             pickupLocation = pickupLocation,
+                            pickupLatitude = 0.0,
+                            pickupLongitude = 0.0,
                             dropoffLocation = dropoffLocation,
+                            dropoffLatitude = 0.0,
+                            dropoffLongitude = 0.0,
                             notes = notes,
                             distance = distance.toDoubleOrNull() ?: 0.0,
                             duration = duration.toIntOrNull() ?: 0

@@ -7,15 +7,15 @@ data class PanicAlert(
     val driverId: Int,
     val driverLatitude: Double,
     val driverLongitude: Double,
-    val driverEmail: String?,
-    val driverPhone: String?,
-    val driverName: String?,
+    val driverEmail: String? = null,
+    val driverPhone: String? = null,
+    val driverName: String? = null,
     val passengerId: Int,
     val passengerLatitude: Double,
     val passengerLongitude: Double,
-    val passengerEmail: String?,
-    val passengerPhone: String?,
-    val passengerName: String?,
+    val passengerEmail: String? = null,
+    val passengerPhone: String? = null,
+    val passengerName: String? = null,
     val tripId: Int? = null
 )
 

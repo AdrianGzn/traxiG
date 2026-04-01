@@ -22,6 +22,7 @@ import com.adriwebicu.deliverygirls.features.panic.presentation.viewmodels.Panic
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.CreateTripScreen
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripDetailScreen
 import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.TripsScreen
+import com.adriwebicu.deliverygirls.features.trips.presentation.ui.screens.AvailableTripsScreen
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.CreateTripViewModel
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripDetailViewModel
 import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripsViewModel
@@ -36,28 +37,31 @@ fun AppNavigation(
     val tripsViewModel: TripsViewModel = hiltViewModel()
 
     val token = tokenManager.getToken()
-    val username = if (token != null) tokenManager.getUsernameFromToken() else null
-    val userRole = if (token != null) tokenManager.getRoleFromToken() else null
-    val isAdmin = username == "administradora@example.com"
+    val userRole = tokenManager.getRole()
+    val isPassenger = userRole.equals("PASSENGER", ignoreCase = true)
+    val isDriver = userRole.equals("DRIVER", ignoreCase = true)
+    val isAdmin = userRole.equals("ADMIN", ignoreCase = true)
 
     var startDestination by remember { mutableStateOf(Screen.Login.route) }
 
     LaunchedEffect(Unit) {
-        Timber.d("AppNavigation - Token: $token, Username: $username, Role: $userRole, isAdmin: $isAdmin")
+        Timber.d("AppNavigation - Token: $token, Role: $userRole, isAdmin: $isAdmin, isDriver: $isDriver, isPassenger: $isPassenger")
     }
 
-    LaunchedEffect(isAdmin) {
+    LaunchedEffect(isAdmin, isDriver, isPassenger) {
         if (isAdmin) {
-            panicViewModel.startObservingAlerts()
+            panicViewModel.startObservingFirebase()
             panicViewModel.loadAllPanics()
         }
     }
 
-    LaunchedEffect(token, username) {
+    LaunchedEffect(token, userRole) {
         startDestination = when {
             token == null -> Screen.Login.route
             isAdmin -> Screen.AdminPanic.route
-            else -> Screen.TripsList.route
+            isDriver -> Screen.TripsList.route
+            isPassenger -> Screen.TripsList.route
+            else -> Screen.Login.route
         }
         Timber.d("AppNavigation - Start destination set to: $startDestination")
     }
@@ -66,10 +70,10 @@ fun AppNavigation(
         navController = navController,
         tokenManager = tokenManager,
         panicViewModel = panicViewModel,
-        isAdmin = isAdmin,
+        userRole = userRole ?: "",
         onLogout = {
             Timber.d("AppNavigation - Logging out")
-            tokenManager.clearToken()
+            tokenManager.clear()
             navController.navigate(Screen.Login.route) {
                 popUpTo(0) { inclusive = true }
             }
@@ -107,6 +111,16 @@ fun AppNavigation(
                     )
                 }
 
+                composable(Screen.AvailableTrips.route) {
+                    Timber.d("AppNavigation - AvailableTripsScreen")
+                    AvailableTripsScreen(
+                        viewModel = tripsViewModel,
+                        onViewTrip = { trip ->
+                            navController.navigate(Screen.TripDetail.createRoute(trip.id.toString()))
+                        }
+                    )
+                }
+
                 composable(Screen.CreateTrip.route) {
                     val viewModel: CreateTripViewModel = hiltViewModel()
                     CreateTripScreen(
@@ -118,9 +132,9 @@ fun AppNavigation(
 
                 composable(
                     route = Screen.TripDetail.route,
-                    arguments = listOf(navArgument("tripId") { type = NavType.StringType })
+                    arguments = listOf(navArgument("tripId") { type = NavType.IntType })
                 ) { backStackEntry ->
-                    val tripId = backStackEntry.arguments?.getString("tripId") ?: return@composable
+                    val tripId = backStackEntry.arguments?.getInt("tripId") ?: return@composable
                     val viewModel: TripDetailViewModel = hiltViewModel()
                     TripDetailScreen(
                         viewModel = viewModel,

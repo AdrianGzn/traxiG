@@ -23,12 +23,12 @@ import com.adriwebicu.deliverygirls.features.trips.presentation.viewmodels.TripD
 fun TripDetailScreen(
     viewModel: TripDetailViewModel = hiltViewModel(),
     panicViewModel: PanicViewModel = hiltViewModel(),
-    tripId: String,
+    tripId: Int,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val isDriver by viewModel.isDriver.collectAsState()
+    val canEdit by viewModel.canEdit.collectAsState()
 
     LaunchedEffect(tripId) {
         viewModel.loadTrip(tripId)
@@ -48,7 +48,6 @@ fun TripDetailScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    // HARDWARE: GPS + Vibrador + Sonido al presionar pánico
                     panicViewModel.sendPanicAlertWithGps()
                 },
                 containerColor = MaterialTheme.colorScheme.error
@@ -96,7 +95,7 @@ fun TripDetailScreen(
                     ) {
                         TripStatusSection(
                             status = trip.status,
-                            enabled = isDriver,
+                            enabled = canEdit,
                             onStatusChange = { newStatus: String ->
                                 viewModel.updateStatus(newStatus)
                             }
@@ -158,10 +157,10 @@ fun TripStatusSection(
             }
 
             if (enabled) {
-                when (status.lowercase()) {
-                    "requested", "pendiente" -> {
+                when (status.uppercase()) {
+                    "REQUESTED" -> {
                         Button(
-                            onClick = { onStatusChange("accepted") },
+                            onClick = { onStatusChange("ACCEPTED") },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary
@@ -170,9 +169,9 @@ fun TripStatusSection(
                             Text("ACEPTAR VIAJE")
                         }
                     }
-                    "accepted", "aceptado" -> {
+                    "ACCEPTED" -> {
                         Button(
-                            onClick = { onStatusChange("in_progress") },
+                            onClick = { onStatusChange("IN_PROGRESS") },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary
@@ -181,9 +180,9 @@ fun TripStatusSection(
                             Text("INICIAR VIAJE")
                         }
                     }
-                    "in_progress", "en progreso" -> {
+                    "IN_PROGRESS" -> {
                         Button(
-                            onClick = { onStatusChange("completed") },
+                            onClick = { onStatusChange("COMPLETED") },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary
@@ -211,24 +210,24 @@ fun InfoRow(label: String, value: String) {
 
 @Composable
 fun StatusChip(status: String) {
-    val (backgroundColor, textColor) = when (status.lowercase()) {
-        "requested", "pendiente" -> Pair(
+    val (backgroundColor, textColor) = when (status.uppercase()) {
+        "REQUESTED" -> Pair(
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer
         )
-        "accepted", "aceptado" -> Pair(
+        "ACCEPTED" -> Pair(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer
         )
-        "in_progress", "en progreso" -> Pair(
+        "IN_PROGRESS" -> Pair(
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer
         )
-        "completed", "completado" -> Pair(
+        "COMPLETED" -> Pair(
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer
         )
-        "cancelled", "cancelado" -> Pair(
+        "CANCELLED" -> Pair(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer
         )

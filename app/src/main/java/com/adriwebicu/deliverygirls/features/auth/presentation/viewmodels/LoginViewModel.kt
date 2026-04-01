@@ -29,19 +29,16 @@ class LoginViewModel @Inject constructor(
 
             try {
                 val response = loginUseCase(username, password)
-                Timber.d("LoginViewModel - Login successful, token: ${response.access_token}")
+                Timber.d("LoginViewModel - Login successful")
 
-                tokenManager.saveToken(response.access_token)
-
-                val savedToken = tokenManager.getToken()
-                Timber.d("LoginViewModel - Verified saved token: $savedToken")
-
-                val role = tokenManager.getRoleFromToken()
-                Timber.d("LoginViewModel - Role from token: $role")
+                val role = tokenManager.getRole()
+                val userId = tokenManager.getUserId()
+                Timber.d("LoginViewModel - Role: $role, UserId: $userId")
 
                 _uiState.value = LoginUIState.Success(
                     token = response.access_token,
                     role = role,
+                    userId = userId,
                     username = username
                 )
             } catch (e: Exception) {

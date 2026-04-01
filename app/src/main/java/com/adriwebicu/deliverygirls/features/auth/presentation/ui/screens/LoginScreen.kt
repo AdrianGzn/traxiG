@@ -36,11 +36,10 @@ fun LoginScreen(
                 val successState = state as LoginUIState.Success
                 Timber.d("LoginScreen - Login successful, role: ${successState.role}")
 
-
-                val destination = if (successState.username == "administradora@example.com") {
-                    Screen.AdminPanic.route
-                } else {
-                    Screen.TripsList.route
+                val destination = when (successState.role?.uppercase()) {
+                    "ADMIN" -> Screen.AdminPanic.route
+                    "DRIVER", "PASSENGER" -> Screen.TripsList.route
+                    else -> Screen.TripsList.route
                 }
 
                 navController.navigate(destination) {

@@ -1,9 +1,8 @@
 package com.adriwebicu.deliverygirls.features.panic.di
 
-import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.SseService
-import com.adriwebicu.deliverygirls.features.panic.data.datasourses.remote.api.PanicApi
-import com.adriwebicu.deliverygirls.features.panic.data.repositories.PanicRepositoryImpl
-import com.adriwebicu.deliverygirls.features.panic.domain.repositories.PanicRepository
+import com.adriwebicu.deliverygirls.features.panic.data.repository.PanicRepositoryImpl
+import com.adriwebicu.deliverygirls.features.panic.domain.repository.PanicRepository
+import com.adriwebicu.deliverygirls.features.panic.domain.usecases.*
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,16 +15,31 @@ object PanicModule {
 
     @Provides
     @Singleton
-    fun provideSseService(panicApi: PanicApi): SseService {
-        return SseService(panicApi)
+    fun providePanicRepository(repository: PanicRepositoryImpl): PanicRepository {
+        return repository
     }
 
     @Provides
     @Singleton
-    fun providePanicRepository(
-        panicApi: PanicApi,
-        sseService: SseService
-    ): PanicRepository {
-        return PanicRepositoryImpl(panicApi, sseService)
+    fun provideCreatePanicAlertUseCase(useCase: CreatePanicAlertUseCase): CreatePanicAlertUseCase {
+        return useCase
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetPanicsUseCase(useCase: GetPanicsUseCase): GetPanicsUseCase {
+        return useCase
+    }
+
+    @Provides
+    @Singleton
+    fun provideUpdatePanicStatusUseCase(useCase: UpdatePanicStatusUseCase): UpdatePanicStatusUseCase {
+        return useCase
+    }
+
+    @Provides
+    @Singleton
+    fun provideObservePanicAlertsUseCase(useCase: ObservePanicAlertsUseCase): ObservePanicAlertsUseCase {
+        return useCase
     }
 }

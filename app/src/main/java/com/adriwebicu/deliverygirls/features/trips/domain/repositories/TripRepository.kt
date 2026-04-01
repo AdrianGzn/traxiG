@@ -1,17 +1,16 @@
-package com.adriwebicu.deliverygirls.features.trips.domain.repositories
+package com.adriwebicu.deliverygirls.features.trips.domain.repository
 
-import com.adriwebicu.deliverygirls.features.trips.data.datasourses.remote.model.PanicAlertDto
 import com.adriwebicu.deliverygirls.features.trips.domain.models.Trip
 import kotlinx.coroutines.flow.Flow
 
 interface TripRepository {
-    fun getMyTrips(): Flow<List<Trip>>
-    suspend fun refreshMyTrips()
-    suspend fun createNewTrip(trip: Trip): Trip
-    suspend fun getTrips(): List<Trip>
-    suspend fun getTripByID(id: String): Trip
-    suspend fun putTrip(trip: Trip): Trip
-    suspend fun deleteTrip(id: String): String
-    suspend fun takeTrip(id: String): Trip
-    suspend fun sendPanicAlert(alert: PanicAlertDto): Result<Unit>
+    fun getAllTrips(): Flow<List<Trip>>
+    fun getTripsByDriver(driverId: Int): Flow<List<Trip>>
+    fun getTripsByPassenger(passengerId: Int): Flow<List<Trip>>
+    fun getAvailableTrips(): Flow<List<Trip>>
+    fun getTripById(tripId: Int): Flow<Trip>
+    suspend fun createTrip(trip: Trip): Trip
+    suspend fun updateTripStatus(tripId: Int, status: String)
+    suspend fun acceptTrip(tripId: Int, driverId: Int)
+    suspend fun deleteTrip(tripId: Int)
 }

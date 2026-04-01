@@ -34,7 +34,7 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
 
     LaunchedEffect(Unit) {
         viewModel.loadAllPanics()
-        viewModel.startObservingAlerts()
+        viewModel.startObservingFirebase()
     }
 
     LaunchedEffect(newAlert?.id) {
@@ -69,10 +69,10 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
             text = {
                 Column {
                     Text(
-                        "Conductora: ${currentNewAlert!!.driverName ?: "N/A"}",
+                        "Conductora ID: ${currentNewAlert!!.driverId}",
                         fontWeight = FontWeight.Bold
                     )
-                    Text("Pasajera: ${currentNewAlert!!.passengerName ?: "N/A"}")
+                    Text("Pasajera ID: ${currentNewAlert!!.passengerId}")
                     Text(
                         "Ubicación: ${currentNewAlert!!.driverLatitude}, ${currentNewAlert!!.driverLongitude}",
                         fontSize = 12.sp
@@ -154,7 +154,7 @@ fun AdminPanicScreen(viewModel: PanicViewModel) {
                             PanicCard(
                                 panic = panic,
                                 isNew = panic.id == newAlert?.id,
-                                onResolve = { viewModel.updatePanicStatus(panic.id, "resuelta") }
+                                onResolve = { viewModel.updatePanicStatus(panic.id, "RESOLVED") }
                             )
                         }
                     }
@@ -170,7 +170,7 @@ fun PanicCard(
     isNew: Boolean,
     onResolve: () -> Unit
 ) {
-    val isPending = panic.status.lowercase() == "pendiente"
+    val isPending = panic.status.equals("PENDING", ignoreCase = true)
 
     Card(
         modifier = Modifier
@@ -233,17 +233,13 @@ fun PanicCard(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 UserDetailItem(
                     icon = Icons.Default.Person,
-                    label = "Conductora",
-                    name = panic.driverName ?: "Desconocida",
-                    email = panic.driverEmail,
-                    phone = panic.driverPhone
+                    label = "Conductora ID",
+                    value = panic.driverId.toString()
                 )
                 UserDetailItem(
                     icon = Icons.Default.PersonOutline,
-                    label = "Pasajera",
-                    name = panic.passengerName ?: "Desconocida",
-                    email = panic.passengerEmail,
-                    phone = panic.passengerPhone
+                    label = "Pasajera ID",
+                    value = panic.passengerId.toString()
                 )
             }
 
@@ -314,9 +310,7 @@ fun PanicCard(
 fun UserDetailItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
-    name: String,
-    email: String?,
-    phone: String?
+    value: String
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
@@ -333,24 +327,10 @@ fun UserDetailItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                name,
+                value,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold
             )
-            if (!email.isNullOrEmpty()) {
-                Text(
-                    email,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-            if (!phone.isNullOrEmpty()) {
-                Text(
-                    phone,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
         }
     }
 }
